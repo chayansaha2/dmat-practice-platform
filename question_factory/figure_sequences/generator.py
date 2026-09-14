@@ -153,3 +153,30 @@ def move(
         colour=colour,
         orientation=figure.orientation,
     )
+    def change_size(
+    figure: Figure,
+    size: int
+) -> Figure:
+    """
+    Change the size of a figure.
+
+    Supported sizes:
+        1 = small
+        2 = medium
+        3 = large
+    """
+
+    if size not in (1, 2, 3):
+        raise ValueError(
+            "Size must be 1, 2, or 3."
+        )
+
+    return Figure(
+        shape=figure.shape,
+        x=figure.x,
+        y=figure.y,
+        rotation=figure.rotation,
+        size=size,
+        colour=figure.colour,
+        orientation=figure.orientation,
+    )
