@@ -440,3 +440,21 @@ class SequenceRule:
         sequence.append(current)
 
     return sequence
+    def get_next_figure(
+    sequence: list[Figure],
+    rule: SequenceRule,
+    grid_size: int = 5,
+) -> Figure:
+    """
+    Generate the correct next figure from an existing sequence.
+    """
+
+    if not sequence:
+        raise ValueError("Sequence cannot be empty.")
+
+    return apply_rule(
+        sequence[-1],
+        rule,
+        len(sequence),
+        grid_size
+    )
