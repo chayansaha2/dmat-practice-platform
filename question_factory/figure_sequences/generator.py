@@ -565,3 +565,49 @@ class SequenceRule:
         )
 
     return unique
+    def build_figure_question(
+    start_figure: Figure,
+    rule: SequenceRule,
+    difficulty: str = "medium",
+    sequence_length: int = 5,
+) -> dict:
+    """
+    Build one complete Figure Sequence question.
+
+    The final figure is hidden from the student.
+    """
+
+    if difficulty not in ("easy", "medium", "hard"):
+        raise ValueError(
+            "Difficulty must be easy, medium, or hard."
+        )
+
+    sequence = generate_sequence(
+        start_figure=start_figure,
+        rule=rule,
+        length=sequence_length,
+    )
+
+    correct_answer = get_next_figure(
+        sequence=sequence,
+        rule=rule,
+    )
+
+    distractors = create_distractors(
+        correct=correct_answer,
+        rule=rule,
+    )
+
+    options = create_answer_options(
+        correct_answer=correct_answer,
+        distractors=distractors,
+    )
+
+    return {
+        "category": "figure_sequence",
+        "difficulty": difficulty,
+        "sequence": sequence,
+        "correct_answer": correct_answer,
+        "options": options,
+        "rule_signature": rule.signature(),
+    }
