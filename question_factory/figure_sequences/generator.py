@@ -285,3 +285,47 @@ def move(
     )
 
     return new_figure, new_dx, new_dy
+    from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class SequenceRule:
+    """
+    Defines one deterministic rule used to transform
+    a figure into the next figure.
+    """
+
+    name: str
+
+    dx: int = 0
+    dy: int = 0
+
+    rotation_step: int = 0
+
+    colour_cycle: tuple[str, ...] = ()
+    shape_cycle: tuple[str, ...] = ()
+    size_cycle: tuple[int, ...] = ()
+
+    orientation_cycle: tuple[str, ...] = ()
+
+    boundary_behavior: str = "stop"
+
+    def signature(self) -> tuple:
+        """
+        Structural identity of the rule.
+
+        This will later help us prevent the generation
+        of repeated patterns.
+        """
+
+        return (
+            self.name,
+            self.dx,
+            self.dy,
+            self.rotation_step,
+            self.colour_cycle,
+            self.shape_cycle,
+            self.size_cycle,
+            self.orientation_cycle,
+            self.boundary_behavior,
+        )
