@@ -329,3 +329,83 @@ class SequenceRule:
             self.orientation_cycle,
             self.boundary_behavior,
         )
+        def apply_rule(
+    figure: Figure,
+    rule: SequenceRule,
+    step_number: int,
+    grid_size: int = 5,
+) -> Figure:
+    """
+    Apply a sequence rule to a figure.
+
+    step_number starts at 1.
+    """
+
+    current = figure
+
+    # 1. Position
+    if rule.dx != 0 or rule.dy != 0:
+        if rule.boundary_behavior == "stop":
+            current = move(
+                current,
+                rule.dx,
+                rule.dy,
+                grid_size
+            )
+        else:
+            current, _, _ = move_with_boundary(
+                current,
+                rule.dx,
+                rule.dy,
+                grid_size,
+                rule.boundary_behavior
+            )
+
+    # 2. Rotation
+    if rule.rotation_step != 0:
+        current = rotate(
+            current,
+            rule.rotation_step
+        )
+
+    # 3. Colour cycle
+    if rule.colour_cycle:
+        colour = rule.colour_cycle[
+            step_number % len(rule.colour_cycle)
+        ]
+        current = change_colour(
+            current,
+            colour
+        )
+
+    # 4. Shape cycle
+    if rule.shape_cycle:
+        shape = rule.shape_cycle[
+            step_number % len(rule.shape_cycle)
+        ]
+        current = change_shape(
+            current,
+            shape
+        )
+
+    # 5. Size cycle
+    if rule.size_cycle:
+        size = rule.size_cycle[
+            step_number % len(rule.size_cycle)
+        ]
+        current = change_size(
+            current,
+            size
+        )
+
+    # 6. Orientation cycle
+    if rule.orientation_cycle:
+        orientation = rule.orientation_cycle[
+            step_number % len(rule.orientation_cycle)
+        ]
+        current = change_orientation(
+            current,
+            orientation
+        )
+
+    return current
