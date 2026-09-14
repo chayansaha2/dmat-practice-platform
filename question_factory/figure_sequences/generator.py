@@ -409,3 +409,34 @@ class SequenceRule:
         )
 
     return current
+    def generate_sequence(
+    start_figure: Figure,
+    rule: SequenceRule,
+    length: int = 5,
+    grid_size: int = 5,
+) -> list[Figure]:
+    """
+    Generate a deterministic figure sequence.
+
+    The first figure is the starting figure.
+    Every following figure is produced by applying
+    the same rule.
+    """
+
+    if length < 2:
+        raise ValueError("Sequence length must be at least 2.")
+
+    sequence = [start_figure]
+    current = start_figure
+
+    for step in range(1, length):
+        current = apply_rule(
+            current,
+            rule,
+            step,
+            grid_size
+        )
+
+        sequence.append(current)
+
+    return sequence
