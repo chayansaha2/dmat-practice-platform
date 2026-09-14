@@ -26,6 +26,7 @@ from uniqueness import (
 
 from difficulty_validator import (
     is_valid_configuration,
+    validate_complexity,
 )
 
 
@@ -35,29 +36,26 @@ def build_question(
     difficulty: str,
     rng,
     seed: int,
-    removal_mode: str = "random"
+    removal_mode: str = "random",
 ) -> dict:
 
     if not is_valid_configuration(
         difficulty,
         size,
-        missing_count
+        missing_count,
     ):
         raise ValueError(
-            "Invalid size/missing-count/difficulty "
-            "combination."
+            "Invalid size/missing-count/"
+            "difficulty combination."
         )
 
     candidate = generate_candidate(
         size=size,
         missing_count=missing_count,
         rng=rng,
-        mode=removal_mode
+        mode=removal_mode,
     )
 
-    grid = candidate["grid"]
-
-    # Validate the generated complete square.
     from latin_validator import (
         validate_complete_square,
         validate_puzzle,
@@ -67,18 +65,31 @@ def build_question(
         candidate["solution_grid"]
     ):
         raise ValueError(
-            "Generated solution is not a Latin Square."
+            "Generated solution is invalid."
         )
 
-    if not validate_puzzle(grid):
+    if not validate_puzzle(
+        candidate["grid"]
+    ):
         raise ValueError(
             "Generated puzzle is invalid."
         )
 
-    # The crucial uniqueness test.
+    # Reject puzzles that are not sufficiently
+    # complex for their requested difficulty.
+    if not validate_complexity(
+        candidate["grid"],
+        difficulty,
+    ):
+        raise ValueError(
+            "Puzzle complexity is below "
+            "difficulty threshold."
+        )
+
+    # Require exactly one mathematical completion.
     solution_count = count_solutions(
-        grid,
-        limit=2
+        candidate["grid"],
+        limit=2,
     )
 
     if solution_count != 1:
@@ -86,11 +97,13 @@ def build_question(
             f"Puzzle has {solution_count} solutions."
         )
 
-    solved = unique_solution(grid)
+    solved = unique_solution(
+        candidate["grid"]
+    )
 
     if solved is None:
         raise ValueError(
-            "Could not obtain unique solution."
+            "Unique solution could not be recovered."
         )
 
     positions = candidate[
@@ -102,14 +115,12 @@ def build_question(
         for r, c in positions
     ]
 
-    symbols = get_symbols(
-        size
-    )
+    symbols = get_symbols(size)
 
     option_result = generate_options(
         correct_answers=correct_answers,
         symbols=sorted(symbols),
-        seed=seed
+        seed=seed,
     )
 
     question = {
@@ -117,16 +128,19 @@ def build_question(
         "difficulty": difficulty,
         "size": size,
         "question_text": (
-            "Complete the Latin Square by selecting "
-            "the correct value for the missing cell(s)."
+            "Complete the Latin Square by "
+            "selecting the correct value for "
+            "the missing cell(s)."
         ),
-        "grid": grid,
+        "grid": candidate["grid"],
         "solution_grid": candidate[
             "solution_grid"
         ],
         "missing_positions": positions,
         "correct_answers": correct_answers,
-        "options": option_result["options"],
+        "options": option_result[
+            "options"
+        ],
         "correct_options": option_result[
             "correct_option"
         ],
@@ -147,7 +161,9 @@ def build_question(
         answer_fingerprint(question)
     )
 
-    if not validate_question(question):
+    if not validate_question(
+        question
+    ):
         raise ValueError(
             "Final question validation failed."
         )

@@ -5,9 +5,7 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from latin_solver import (
-    count_solutions,
-)
+from latin_solver import count_solutions
 
 from latin_validator import (
     validate_complete_square,
@@ -21,6 +19,7 @@ from uniqueness import (
 
 from difficulty_validator import (
     validate,
+    complexity_metrics,
 )
 
 
@@ -29,7 +28,7 @@ def load_bank(path):
     with open(
         path,
         "r",
-        encoding="utf-8"
+        encoding="utf-8",
     ) as file:
 
         return [
@@ -45,7 +44,7 @@ def main():
 
     parser.add_argument(
         "--bank",
-        default="data/latin_square_bank.jsonl"
+        default="data/latin_square_bank.jsonl",
     )
 
     args = parser.parse_args()
@@ -71,14 +70,17 @@ def main():
     size_counts = Counter()
     blank_counts = Counter()
 
+    difficulty_scores = {
+        "easy": [],
+        "medium": [],
+        "hard": [],
+    }
+
     print("=" * 70)
     print("LATIN SQUARE MASTER QA")
     print("=" * 70)
 
-    for index, question in enumerate(
-        bank,
-        1
-    ):
+    for question in bank:
 
         required = {
             "category",
@@ -118,7 +120,7 @@ def main():
 
             solution_count = count_solutions(
                 question["grid"],
-                limit=2
+                limit=2,
             )
 
             if solution_count == 1:
@@ -138,32 +140,39 @@ def main():
             in options
         ):
 
-            correct_signature = options[
-                question["correct_options"]
-            ]
-
-            expected_signature = "|".join(
+            expected = "|".join(
                 question["correct_answers"]
             )
 
-            if correct_signature == expected_signature:
+            if (
+                options[
+                    question["correct_options"]
+                ]
+                == expected
+            ):
                 option_pass += 1
 
         if validate(question):
             difficulty_pass += 1
 
-        expected_exact = exact_fingerprint(
-            question
+        metrics = complexity_metrics(
+            question["grid"]
         )
 
-        expected_structural = (
-            structural_fingerprint(
-                question
-            )
+        difficulty_scores[
+            question["difficulty"]
+        ].append(
+            metrics["score"]
         )
 
         if (
-            expected_exact
+            metrics["score"]
+            >= 0
+        ):
+            pass
+
+        if (
+            exact_fingerprint(question)
             == question["fingerprint"]
         ):
             fingerprint_pass += 1
@@ -233,21 +242,44 @@ def main():
 
     print("\nDifficulty distribution:")
 
-    for d in [
+    for difficulty in [
         "easy",
         "medium",
-        "hard"
+        "hard",
     ]:
+
         print(
-            f"  {d}: "
-            f"{difficulty_counts[d]}"
+            f"  {difficulty}: "
+            f"{difficulty_counts[difficulty]}"
         )
+
+    print("\nDifficulty complexity:")
+
+    for difficulty in [
+        "easy",
+        "medium",
+        "hard",
+    ]:
+
+        values = difficulty_scores[
+            difficulty
+        ]
+
+        if values:
+
+            print(
+                f"  {difficulty}: "
+                f"min={min(values):.2f} | "
+                f"avg={sum(values)/len(values):.2f} | "
+                f"max={max(values):.2f}"
+            )
 
     print("\nGrid size distribution:")
 
     for size in [
         4, 5, 6, 7
     ]:
+
         print(
             f"  {size}x{size}: "
             f"{size_counts[size]}"
@@ -258,29 +290,24 @@ def main():
     for count in sorted(
         blank_counts
     ):
+
         print(
             f"  {count} blanks: "
             f"{blank_counts[count]}"
         )
-
-    exact_ratio = (
-        len(exact_seen) / total
-        if total
-        else 0
-    )
-
-    structural_ratio = (
-        len(structural_seen) / total
-        if total
-        else 0
-    )
 
     print("\nUniqueness:")
 
     print(
         f"  Exact unique: "
         f"{len(exact_seen)}/{total} "
-        f"({exact_ratio:.2%})"
+        f"({len(exact_seen)/total:.2%})"
+    )
+
+    structural_ratio = (
+        len(structural_seen) / total
+        if total
+        else 0
     )
 
     print(
