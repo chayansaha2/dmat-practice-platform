@@ -227,3 +227,61 @@ def move(
         colour=figure.colour,
         orientation=figure.orientation,
     )
+    def move_with_boundary(
+    figure: Figure,
+    dx: int,
+    dy: int,
+    grid_size: int = 5,
+    behavior: str = "bounce"
+) -> tuple[Figure, int, int]:
+    """
+    Move a figure while applying a boundary rule.
+
+    Returns:
+        new_figure, new_dx, new_dy
+
+    Behaviors:
+        stop
+        bounce
+    """
+
+    if behavior not in ("stop", "bounce"):
+        raise ValueError(
+            "Boundary behavior must be 'stop' or 'bounce'."
+        )
+
+    new_x = figure.x + dx
+    new_y = figure.y + dy
+
+    new_dx = dx
+    new_dy = dy
+
+    # Horizontal boundary
+    if not 0 <= new_x < grid_size:
+        if behavior == "stop":
+            new_x = figure.x
+            new_dx = 0
+        else:
+            new_dx = -dx
+            new_x = figure.x + new_dx
+
+    # Vertical boundary
+    if not 0 <= new_y < grid_size:
+        if behavior == "stop":
+            new_y = figure.y
+            new_dy = 0
+        else:
+            new_dy = -dy
+            new_y = figure.y + new_dy
+
+    new_figure = Figure(
+        shape=figure.shape,
+        x=new_x,
+        y=new_y,
+        rotation=figure.rotation,
+        size=figure.size,
+        colour=figure.colour,
+        orientation=figure.orientation,
+    )
+
+    return new_figure, new_dx, new_dy
