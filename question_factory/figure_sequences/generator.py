@@ -180,3 +180,25 @@ def move(
         colour=figure.colour,
         orientation=figure.orientation,
     )
+    def change_orientation(
+    figure: Figure,
+    orientation: str
+) -> Figure:
+    """
+    Change the orientation of a figure.
+    """
+
+    if orientation not in ORIENTATIONS:
+        raise ValueError(
+            f"Unsupported orientation: {orientation}"
+        )
+
+    return Figure(
+        shape=figure.shape,
+        x=figure.x,
+        y=figure.y,
+        rotation=figure.rotation,
+        size=figure.size,
+        colour=figure.colour,
+        orientation=orientation,
+    )
