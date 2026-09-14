@@ -73,3 +73,37 @@ ROTATIONS = (
     270,
     315,
 )
+def move(
+    figure: Figure,
+    dx: int,
+    dy: int,
+    grid_size: int = 5
+) -> Figure:
+    """
+    Move a figure by dx, dy inside a square grid.
+
+    Example:
+        dx=1, dy=0  -> right
+        dx=-1, dy=0 -> left
+        dx=0, dy=1  -> down
+        dx=0, dy=-1 -> up
+    """
+
+    new_x = figure.x + dx
+    new_y = figure.y + dy
+
+    if not 0 <= new_x < grid_size:
+        raise ValueError("Figure would leave the grid.")
+
+    if not 0 <= new_y < grid_size:
+        raise ValueError("Figure would leave the grid.")
+
+    return Figure(
+        shape=figure.shape,
+        x=new_x,
+        y=new_y,
+        rotation=figure.rotation,
+        size=figure.size,
+        colour=figure.colour,
+        orientation=figure.orientation,
+    )
