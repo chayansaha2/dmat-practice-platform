@@ -611,3 +611,121 @@ class SequenceRule:
         "options": options,
         "rule_signature": rule.signature(),
     }
+    def validate_figure_question(
+    question: dict,
+) -> tuple[bool, list[str]]:
+    """
+    Validate a generated Figure Sequence question.
+
+    Returns:
+        (is_valid, errors)
+    """
+
+    errors = []
+
+    # -------------------------
+    # Basic fields
+    # -------------------------
+
+    if question.get("category") != "figure_sequence":
+        errors.append("Invalid category.")
+
+    if question.get("difficulty") not in (
+        "easy",
+        "medium",
+        "hard",
+    ):
+        errors.append("Invalid difficulty.")
+
+    # -------------------------
+    # Sequence validation
+    # -------------------------
+
+    sequence = question.get("sequence", [])
+
+    if len(sequence) < 3:
+        errors.append(
+            "Sequence must contain at least 3 figures."
+        )
+
+    # -------------------------
+    # Rule validation
+    # -------------------------
+
+    if not question.get("rule_signature"):
+        errors.append(
+            "Missing rule signature."
+        )
+
+    # -------------------------
+    # Correct answer
+    # -------------------------
+
+    correct = question.get("correct_answer")
+
+    if not isinstance(correct, Figure):
+        errors.append(
+            "Correct answer is not a Figure object."
+        )
+
+    # -------------------------
+    # Options validation
+    # -------------------------
+
+    options = question.get("options", [])
+
+    if len(options) != 4:
+        errors.append(
+            "Exactly 4 answer options are required."
+        )
+
+    # -------------------------
+    # Option uniqueness
+    # -------------------------
+
+    if len(options) == 4:
+
+        signatures = [
+            option.signature()
+            for option in options
+            if isinstance(option, Figure)
+        ]
+
+        if len(signatures) != 4:
+            errors.append(
+                "Every option must be a Figure."
+            )
+
+        elif len(set(signatures)) != 4:
+            errors.append(
+                "Answer options contain duplicates."
+            )
+
+    # -------------------------
+    # Correct answer uniqueness
+    # -------------------------
+
+    if isinstance(correct, Figure):
+
+        correct_signature = correct.signature()
+
+        matching_options = [
+            option
+            for option in options
+            if isinstance(option, Figure)
+            and option.signature() == correct_signature
+        ]
+
+        if len(matching_options) != 1:
+            errors.append(
+                "Correct answer must appear exactly once."
+            )
+
+    # -------------------------
+    # Final result
+    # -------------------------
+
+    return (
+        len(errors) == 0,
+        errors,
+    )
