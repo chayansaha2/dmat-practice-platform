@@ -97,22 +97,20 @@ def move(
 ) -> Figure:
     """
     Move a figure by dx, dy inside a square grid.
-
-    Examples:
-        dx=1, dy=0   -> right
-        dx=-1, dy=0  -> left
-        dx=0, dy=1   -> down
-        dx=0, dy=-1  -> up
     """
 
     new_x = figure.x + dx
     new_y = figure.y + dy
 
     if not 0 <= new_x < grid_size:
-        raise ValueError("Figure would leave the grid.")
+        raise ValueError(
+            "Figure would leave the grid."
+        )
 
     if not 0 <= new_y < grid_size:
-        raise ValueError("Figure would leave the grid.")
+        raise ValueError(
+            "Figure would leave the grid."
+        )
 
     return Figure(
         shape=figure.shape,
@@ -133,7 +131,9 @@ def rotate(
     Rotate a figure clockwise by the given number of degrees.
     """
 
-    new_rotation = (figure.rotation + degrees) % 360
+    new_rotation = (
+        figure.rotation + degrees
+    ) % 360
 
     return Figure(
         shape=figure.shape,
@@ -269,7 +269,10 @@ def move_with_boundary(
         bounce
     """
 
-    if behavior not in ("stop", "bounce"):
+    if behavior not in (
+        "stop",
+        "bounce",
+    ):
         raise ValueError(
             "Boundary behavior must be 'stop' or 'bounce'."
         )
@@ -282,18 +285,22 @@ def move_with_boundary(
 
     # Horizontal boundary
     if not 0 <= new_x < grid_size:
+
         if behavior == "stop":
             new_x = figure.x
             new_dx = 0
+
         else:
             new_dx = -dx
             new_x = figure.x + new_dx
 
     # Vertical boundary
     if not 0 <= new_y < grid_size:
+
         if behavior == "stop":
             new_y = figure.y
             new_dy = 0
+
         else:
             new_dy = -dy
             new_y = figure.y + new_dy
@@ -308,7 +315,11 @@ def move_with_boundary(
         orientation=figure.orientation,
     )
 
-    return new_figure, new_dx, new_dy
+    return (
+        new_figure,
+        new_dx,
+        new_dy,
+    )
 
 
 # ============================================================
@@ -366,10 +377,14 @@ def apply_rule(
 
     current = figure
 
+    # --------------------------------------------------------
     # 1. Position
+    # --------------------------------------------------------
+
     if rule.dx != 0 or rule.dy != 0:
 
         if rule.boundary_behavior == "stop":
+
             current = move(
                 current,
                 rule.dx,
@@ -378,6 +393,7 @@ def apply_rule(
             )
 
         else:
+
             current, _, _ = move_with_boundary(
                 current,
                 rule.dx,
@@ -386,17 +402,26 @@ def apply_rule(
                 rule.boundary_behavior,
             )
 
+    # --------------------------------------------------------
     # 2. Rotation
+    # --------------------------------------------------------
+
     if rule.rotation_step != 0:
+
         current = rotate(
             current,
             rule.rotation_step,
         )
 
-    # 3. Colour cycle
+    # --------------------------------------------------------
+    # 3. Colour
+    # --------------------------------------------------------
+
     if rule.colour_cycle:
+
         colour = rule.colour_cycle[
-            step_number % len(rule.colour_cycle)
+            step_number
+            % len(rule.colour_cycle)
         ]
 
         current = change_colour(
@@ -404,10 +429,15 @@ def apply_rule(
             colour,
         )
 
-    # 4. Shape cycle
+    # --------------------------------------------------------
+    # 4. Shape
+    # --------------------------------------------------------
+
     if rule.shape_cycle:
+
         shape = rule.shape_cycle[
-            step_number % len(rule.shape_cycle)
+            step_number
+            % len(rule.shape_cycle)
         ]
 
         current = change_shape(
@@ -415,10 +445,15 @@ def apply_rule(
             shape,
         )
 
-    # 5. Size cycle
+    # --------------------------------------------------------
+    # 5. Size
+    # --------------------------------------------------------
+
     if rule.size_cycle:
+
         size = rule.size_cycle[
-            step_number % len(rule.size_cycle)
+            step_number
+            % len(rule.size_cycle)
         ]
 
         current = change_size(
@@ -426,10 +461,15 @@ def apply_rule(
             size,
         )
 
-    # 6. Orientation cycle
+    # --------------------------------------------------------
+    # 6. Orientation
+    # --------------------------------------------------------
+
     if rule.orientation_cycle:
+
         orientation = rule.orientation_cycle[
-            step_number % len(rule.orientation_cycle)
+            step_number
+            % len(rule.orientation_cycle)
         ]
 
         current = change_orientation(
@@ -455,10 +495,17 @@ def generate_sequence(
             "Sequence length must be at least 2."
         )
 
-    sequence = [start_figure]
+    sequence = [
+        start_figure
+    ]
+
     current = start_figure
 
-    for step in range(1, length):
+    for step in range(
+        1,
+        length,
+    ):
+
         current = apply_rule(
             current,
             rule,
@@ -466,7 +513,9 @@ def generate_sequence(
             grid_size,
         )
 
-        sequence.append(current)
+        sequence.append(
+            current
+        )
 
     return sequence
 
@@ -551,22 +600,30 @@ def create_distractors(
         x=correct.x,
         y=correct.y,
         rotation=(
-            correct.rotation - rule.rotation_step
+            correct.rotation
+            - rule.rotation_step
         ) % 360,
         size=correct.size,
         colour=correct.colour,
         orientation=correct.orientation,
     )
 
-    distractors.append(wrong_rotation)
+    distractors.append(
+        wrong_rotation
+    )
 
     # --------------------------------------------------------
     # Distractor 2:
     # Correct rotation but previous position.
     # --------------------------------------------------------
 
-    wrong_x = correct.x - rule.dx
-    wrong_y = correct.y - rule.dy
+    wrong_x = (
+        correct.x - rule.dx
+    )
+
+    wrong_y = (
+        correct.y - rule.dy
+    )
 
     if wrong_x < 0:
         wrong_x = correct.x + 1
@@ -584,7 +641,9 @@ def create_distractors(
         orientation=correct.orientation,
     )
 
-    distractors.append(wrong_position)
+    distractors.append(
+        wrong_position
+    )
 
     # --------------------------------------------------------
     # Distractor 3:
@@ -607,7 +666,9 @@ def create_distractors(
         orientation=correct.orientation,
     )
 
-    distractors.append(wrong_shape)
+    distractors.append(
+        wrong_shape
+    )
 
     # --------------------------------------------------------
     # Remove accidental duplicates.
@@ -624,8 +685,14 @@ def create_distractors(
             signature != correct.signature()
             and signature not in signatures
         ):
-            unique.append(figure)
-            signatures.add(signature)
+
+            unique.append(
+                figure
+            )
+
+            signatures.add(
+                signature
+            )
 
     if len(unique) != 3:
         raise ValueError(
@@ -709,16 +776,22 @@ def validate_figure_question(
     # Basic fields
     # --------------------------------------------------------
 
-    if question.get("category") != "figure_sequence":
+    if question.get(
+        "category"
+    ) != "figure_sequence":
+
         errors.append(
             "Invalid category."
         )
 
-    if question.get("difficulty") not in (
+    if question.get(
+        "difficulty"
+    ) not in (
         "easy",
         "medium",
         "hard",
     ):
+
         errors.append(
             "Invalid difficulty."
         )
@@ -733,6 +806,7 @@ def validate_figure_question(
     )
 
     if len(sequence) < 3:
+
         errors.append(
             "Sequence must contain at least 3 figures."
         )
@@ -741,7 +815,10 @@ def validate_figure_question(
     # Rule validation
     # --------------------------------------------------------
 
-    if not question.get("rule_signature"):
+    if not question.get(
+        "rule_signature"
+    ):
+
         errors.append(
             "Missing rule signature."
         )
@@ -754,7 +831,11 @@ def validate_figure_question(
         "correct_answer"
     )
 
-    if not isinstance(correct, Figure):
+    if not isinstance(
+        correct,
+        Figure,
+    ):
+
         errors.append(
             "Correct answer is not a Figure object."
         )
@@ -769,6 +850,7 @@ def validate_figure_question(
     )
 
     if len(options) != 4:
+
         errors.append(
             "Exactly 4 answer options are required."
         )
@@ -782,15 +864,22 @@ def validate_figure_question(
         signatures = [
             option.signature()
             for option in options
-            if isinstance(option, Figure)
+            if isinstance(
+                option,
+                Figure,
+            )
         ]
 
         if len(signatures) != 4:
+
             errors.append(
                 "Every option must be a Figure."
             )
 
-        elif len(set(signatures)) != 4:
+        elif len(
+            set(signatures)
+        ) != 4:
+
             errors.append(
                 "Answer options contain duplicates."
             )
@@ -799,21 +888,32 @@ def validate_figure_question(
     # Correct answer uniqueness
     # --------------------------------------------------------
 
-    if isinstance(correct, Figure):
+    if isinstance(
+        correct,
+        Figure,
+    ):
 
-        correct_signature = correct.signature()
+        correct_signature = (
+            correct.signature()
+        )
 
         matching_options = [
             option
             for option in options
             if (
-                isinstance(option, Figure)
+                isinstance(
+                    option,
+                    Figure,
+                )
                 and option.signature()
                 == correct_signature
             )
         ]
 
-        if len(matching_options) != 1:
+        if len(
+            matching_options
+        ) != 1:
+
             errors.append(
                 "Correct answer must appear exactly once."
             )
@@ -845,7 +945,9 @@ def get_pattern_signature(
 
     sequence_signature = tuple(
         figure.signature()
-        for figure in question["sequence"]
+        for figure in question[
+            "sequence"
+        ]
     )
 
     return (
@@ -900,7 +1002,9 @@ def get_rule_family_signature(
     Absolute positions are intentionally ignored.
     """
 
-    sequence = question["sequence"]
+    sequence = question[
+        "sequence"
+    ]
 
     if len(sequence) < 2:
         return ()
@@ -1006,7 +1110,9 @@ def calculate_pattern_complexity(
     Higher score = more interacting transformations.
     """
 
-    sequence = question["sequence"]
+    sequence = question[
+        "sequence"
+    ]
 
     score = 0
 
@@ -1028,7 +1134,10 @@ def calculate_pattern_complexity(
         )
     }
 
-    if movement_changes != {(0, 0)}:
+    if movement_changes != {
+        (0, 0)
+    }:
+
         score += 1
 
     # --------------------------------------------------------
@@ -1046,7 +1155,10 @@ def calculate_pattern_complexity(
         )
     }
 
-    if rotations != {0}:
+    if rotations != {
+        0
+    }:
+
         score += 1
 
     # --------------------------------------------------------
@@ -1117,21 +1229,32 @@ def validate_difficulty(
     )
 
     if difficulty == "easy":
-        valid = complexity == 1
+
+        valid = (
+            complexity == 1
+        )
 
     elif difficulty == "medium":
-        valid = complexity in (2, 3)
+
+        valid = (
+            complexity in (2, 3)
+        )
 
     elif difficulty == "hard":
-        valid = complexity >= 4
+
+        valid = (
+            complexity >= 4
+        )
 
     else:
+
         return (
             False,
             "Invalid difficulty.",
         )
 
     if not valid:
+
         return (
             False,
             f"Difficulty mismatch: complexity={complexity}",
@@ -1166,22 +1289,35 @@ def progressive_move(
     """
 
     if step_number < 1:
+
         raise ValueError(
             "step_number must be at least 1."
         )
 
-    move_x = dx * step_number
-    move_y = dy * step_number
+    move_x = (
+        dx * step_number
+    )
 
-    new_x = figure.x + move_x
-    new_y = figure.y + move_y
+    move_y = (
+        dy * step_number
+    )
+
+    new_x = (
+        figure.x + move_x
+    )
+
+    new_y = (
+        figure.y + move_y
+    )
 
     if not 0 <= new_x < grid_size:
+
         raise ValueError(
             "Progressive movement leaves the grid."
         )
 
     if not 0 <= new_y < grid_size:
+
         raise ValueError(
             "Progressive movement leaves the grid."
         )
@@ -1199,23 +1335,19 @@ def progressive_move(
 
 def alternating_move(
     figure: Figure,
-    directions: tuple[tuple[int, int], ...],
+    directions: tuple[
+        tuple[int, int],
+        ...
+    ],
     step_number: int,
     grid_size: int = 5,
 ) -> Figure:
     """
     Move a figure using a repeating direction pattern.
-
-    Example:
-        directions=((1, 0), (-1, 0))
-
-        Step 1 -> right
-        Step 2 -> left
-        Step 3 -> right
-        Step 4 -> left
     """
 
     if not directions:
+
         raise ValueError(
             "At least one direction is required."
         )
@@ -1253,7 +1385,9 @@ class Cycle:
     values: tuple
 
     def __post_init__(self):
+
         if not self.values:
+
             raise ValueError(
                 "Cycle must contain at least one value."
             )
@@ -1267,12 +1401,14 @@ class Cycle:
         """
 
         if step_number < 0:
+
             raise ValueError(
                 "step_number cannot be negative."
             )
 
         return self.values[
-            step_number % len(self.values)
+            step_number
+            % len(self.values)
         ]
 
     def signature(self) -> tuple:
@@ -1293,27 +1429,33 @@ def apply_cycle(
     Apply a Cycle to one Figure property.
     """
 
-    value = cycle.get(step_number)
+    value = cycle.get(
+        step_number
+    )
 
     if property_name == "colour":
+
         return change_colour(
             figure,
             value,
         )
 
     if property_name == "shape":
+
         return change_shape(
             figure,
             value,
         )
 
     if property_name == "size":
+
         return change_size(
             figure,
             value,
         )
 
     if property_name == "orientation":
+
         return change_orientation(
             figure,
             value,
@@ -1335,7 +1477,11 @@ class RuleSet:
     applied to a figure in a fixed order.
     """
 
-    movement: tuple[int, int] = (0, 0)
+    movement: tuple[
+        int,
+        int,
+    ] = (0, 0)
+
     rotation_step: int = 0
 
     colour_cycle: Cycle | None = None
@@ -1495,14 +1641,21 @@ def generate_rule_set_sequence(
     """
 
     if length < 2:
+
         raise ValueError(
             "Sequence length must be at least 2."
         )
 
-    sequence = [start_figure]
+    sequence = [
+        start_figure
+    ]
+
     current = start_figure
 
-    for step in range(1, length):
+    for step in range(
+        1,
+        length,
+    ):
 
         current = apply_rule_set(
             current,
@@ -1511,7 +1664,9 @@ def generate_rule_set_sequence(
             grid_size,
         )
 
-        sequence.append(current)
+        sequence.append(
+            current
+        )
 
     return sequence
 
@@ -1527,6 +1682,7 @@ def get_next_figure_from_rule_set(
     """
 
     if not sequence:
+
         raise ValueError(
             "Sequence cannot be empty."
         )
@@ -1554,6 +1710,7 @@ def prepare_sequence_for_display(
     """
 
     if len(sequence) < 2:
+
         raise ValueError(
             "Sequence must contain at least 2 figures."
         )
@@ -1566,7 +1723,9 @@ def prepare_sequence_for_display(
             "figure": figure,
         }
         for index, figure
-        in enumerate(visible_figures)
+        in enumerate(
+            visible_figures
+        )
     ]
 
 
@@ -1580,21 +1739,68 @@ def figure_to_svg(
     height: int = 120,
 ) -> str:
     """
-    Convert a Figure into a lightweight SVG string.
+    Convert a Figure into an SVG string.
 
-    SVG is used instead of image files so thousands
-    of generated figures remain lightweight.
+    The figure's x/y grid position is rendered
+    visually inside the SVG.
     """
 
-    cx = width // 2
-    cy = height // 2
+    # --------------------------------------------------------
+    # Grid configuration
+    # --------------------------------------------------------
 
-    base_size = 22 * figure.size
+    grid_size = 5
+
+    cell_width = (
+        width / grid_size
+    )
+
+    cell_height = (
+        height / grid_size
+    )
+
+    # --------------------------------------------------------
+    # Calculate visual position
+    # --------------------------------------------------------
+
+    cx = (
+        figure.x * cell_width
+        + cell_width / 2
+    )
+
+    cy = (
+        figure.y * cell_height
+        + cell_height / 2
+    )
+
+    # --------------------------------------------------------
+    # Calculate figure size
+    # --------------------------------------------------------
+
+    base_size = (
+        min(
+            cell_width,
+            cell_height,
+        )
+        * 0.22
+        * figure.size
+    )
+
+    # --------------------------------------------------------
+    # Rotation
+    # --------------------------------------------------------
 
     transform = (
-        f"rotate({figure.rotation} "
-        f"{cx} {cy})"
+        f"rotate("
+        f"{figure.rotation} "
+        f"{cx} "
+        f"{cy}"
+        f")"
     )
+
+    # --------------------------------------------------------
+    # Circle
+    # --------------------------------------------------------
 
     if figure.shape == "circle":
 
@@ -1606,6 +1812,10 @@ def figure_to_svg(
             f'fill="{figure.colour}" />'
         )
 
+    # --------------------------------------------------------
+    # Square
+    # --------------------------------------------------------
+
     elif figure.shape == "square":
 
         shape = (
@@ -1616,6 +1826,10 @@ def figure_to_svg(
             f'height="{base_size * 2}" '
             f'fill="{figure.colour}" />'
         )
+
+    # --------------------------------------------------------
+    # Triangle
+    # --------------------------------------------------------
 
     elif figure.shape == "triangle":
 
@@ -1631,6 +1845,10 @@ def figure_to_svg(
             f'fill="{figure.colour}" />'
         )
 
+    # --------------------------------------------------------
+    # Diamond
+    # --------------------------------------------------------
+
     elif figure.shape == "diamond":
 
         points = (
@@ -1645,6 +1863,10 @@ def figure_to_svg(
             f'points="{points}" '
             f'fill="{figure.colour}" />'
         )
+
+    # --------------------------------------------------------
+    # Hexagon
+    # --------------------------------------------------------
 
     elif figure.shape == "hexagon":
 
@@ -1684,6 +1906,10 @@ def figure_to_svg(
             f"Unsupported shape: {figure.shape}"
         )
 
+    # --------------------------------------------------------
+    # Return SVG
+    # --------------------------------------------------------
+
     return (
         f'<svg '
         f'xmlns="http://www.w3.org/2000/svg" '
@@ -1717,7 +1943,9 @@ def render_sequence(
             ),
         }
         for index, figure
-        in enumerate(visible_figures)
+        in enumerate(
+            visible_figures
+        )
     ]
 
 
@@ -1731,6 +1959,7 @@ def render_answer_options(
     """
 
     if len(options) != 4:
+
         raise ValueError(
             "Exactly 4 answer options are required."
         )
@@ -1787,6 +2016,7 @@ def build_complete_figure_question(
         "medium",
         "hard",
     ):
+
         raise ValueError(
             "Difficulty must be easy, medium, or hard."
         )
@@ -1814,10 +2044,6 @@ def build_complete_figure_question(
 
     # --------------------------------------------------------
     # Generate three wrong options.
-    #
-    # The current distractor system uses the main movement
-    # and rotation rules. More advanced distractor generation
-    # will be added later.
     # --------------------------------------------------------
 
     distractor_rule = SequenceRule(
@@ -1879,6 +2105,10 @@ def build_complete_figure_question(
 
 if __name__ == "__main__":
 
+    # --------------------------------------------------------
+    # Starting figure
+    # --------------------------------------------------------
+
     start = Figure(
         shape="triangle",
         x=0,
@@ -1888,6 +2118,10 @@ if __name__ == "__main__":
         colour="black",
         orientation="horizontal",
     )
+
+    # --------------------------------------------------------
+    # Rules
+    # --------------------------------------------------------
 
     rules = RuleSet(
         movement=(1, 0),
@@ -1901,20 +2135,31 @@ if __name__ == "__main__":
         ),
     )
 
-    # IMPORTANT:
-    # sequence_length=4 is used here because the grid
-    # is 5x5 (positions 0-4).
+    # --------------------------------------------------------
+    # Build question
     #
-    # The generated sequence will be:
-    # x=0 -> x=1 -> x=2 -> x=3
+    # 5x5 grid positions are 0-4.
+    # sequence_length=4 means:
     #
-    # The missing next figure will be x=4.
+    # visible:
+    # x=0
+    # x=1
+    # x=2
+    #
+    # missing answer:
+    # x=3
+    # --------------------------------------------------------
+
     question = build_complete_figure_question(
         start_figure=start,
         rules=rules,
         difficulty="medium",
         sequence_length=4,
     )
+
+    # --------------------------------------------------------
+    # Output
+    # --------------------------------------------------------
 
     print(
         "Category:",
@@ -1934,6 +2179,7 @@ if __name__ == "__main__":
     print("\nSequence:")
 
     for item in question["sequence"]:
+
         print(
             item["position"],
             item["svg"],
@@ -1942,6 +2188,7 @@ if __name__ == "__main__":
     print("\nOptions:")
 
     for option in question["options"]:
+
         print(
             option["id"],
             option["svg"],
