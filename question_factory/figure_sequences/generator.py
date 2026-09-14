@@ -128,3 +128,28 @@ def move(
         colour=figure.colour,
         orientation=figure.orientation,
     )
+    def change_colour(
+    figure: Figure,
+    colour: str
+) -> Figure:
+    """
+    Change the colour of a figure.
+
+    The new colour must belong to the supported
+    colour set.
+    """
+
+    if colour not in COLOURS:
+        raise ValueError(
+            f"Unsupported colour: {colour}"
+        )
+
+    return Figure(
+        shape=figure.shape,
+        x=figure.x,
+        y=figure.y,
+        rotation=figure.rotation,
+        size=figure.size,
+        colour=colour,
+        orientation=figure.orientation,
+    )
