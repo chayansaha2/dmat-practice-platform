@@ -107,3 +107,24 @@ def move(
         colour=figure.colour,
         orientation=figure.orientation,
     )
+    def rotate(
+    figure: Figure,
+    degrees: int
+) -> Figure:
+    """
+    Rotate a figure clockwise by the given number of degrees.
+
+    Rotation always stays within 0–359 degrees.
+    """
+
+    new_rotation = (figure.rotation + degrees) % 360
+
+    return Figure(
+        shape=figure.shape,
+        x=figure.x,
+        y=figure.y,
+        rotation=new_rotation,
+        size=figure.size,
+        colour=figure.colour,
+        orientation=figure.orientation,
+    )
