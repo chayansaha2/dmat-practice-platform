@@ -487,3 +487,81 @@ class SequenceRule:
         )
 
     return options
+    def create_distractors(
+    correct: Figure,
+    rule: SequenceRule,
+) -> list[Figure]:
+    """
+    Create three deterministic distractors.
+
+    Each distractor represents a different plausible
+    mistake a student might make when identifying
+    the sequence rule.
+    """
+
+    distractors = []
+
+    # Distractor 1:
+    # Correct position, but rotation is one step behind.
+    wrong_rotation = Figure(
+        shape=correct.shape,
+        x=correct.x,
+        y=correct.y,
+        rotation=(correct.rotation - rule.rotation_step) % 360,
+        size=correct.size,
+        colour=correct.colour,
+        orientation=correct.orientation,
+    )
+    distractors.append(wrong_rotation)
+
+    # Distractor 2:
+    # Correct rotation, but position is one step behind.
+    wrong_position = Figure(
+        shape=correct.shape,
+        x=correct.x - rule.dx,
+        y=correct.y - rule.dy,
+        rotation=correct.rotation,
+        size=correct.size,
+        colour=correct.colour,
+        orientation=correct.orientation,
+    )
+
+    if wrong_position.x >= 0 and wrong_position.y >= 0:
+        distractors.append(wrong_position)
+
+    # Distractor 3:
+    # Correct position but different shape.
+    alternative_shape = next(
+        shape for shape in SHAPES
+        if shape != correct.shape
+    )
+
+    wrong_shape = Figure(
+        shape=alternative_shape,
+        x=correct.x,
+        y=correct.y,
+        rotation=correct.rotation,
+        size=correct.size,
+        colour=correct.colour,
+        orientation=correct.orientation,
+    )
+
+    distractors.append(wrong_shape)
+
+    # Remove accidental duplicates.
+    unique = []
+    signatures = set()
+
+    for figure in distractors:
+        signature = figure.signature()
+
+        if signature != correct.signature() and signature not in signatures:
+            unique.append(figure)
+            signatures.add(signature)
+
+    if len(unique) != 3:
+        raise ValueError(
+            "Could not create three unique distractors."
+        )
+
+    return unique
