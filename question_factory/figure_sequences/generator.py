@@ -202,3 +202,28 @@ def move(
         colour=figure.colour,
         orientation=orientation,
     )
+    def change_shape(
+    figure: Figure,
+    shape: str
+) -> Figure:
+    """
+    Change the shape of a figure.
+
+    The new shape must be one of the
+    supported shapes.
+    """
+
+    if shape not in SHAPES:
+        raise ValueError(
+            f"Unsupported shape: {shape}"
+        )
+
+    return Figure(
+        shape=shape,
+        x=figure.x,
+        y=figure.y,
+        rotation=figure.rotation,
+        size=figure.size,
+        colour=figure.colour,
+        orientation=figure.orientation,
+    )
