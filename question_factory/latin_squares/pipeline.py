@@ -24,6 +24,8 @@ from uniqueness import (
     answer_fingerprint,
 )
 
+from diversity_transform import transform_square
+
 from difficulty_validator import (
     is_valid_configuration,
     validate_complexity,
@@ -105,6 +107,32 @@ def build_question(
         raise ValueError(
             "Unique solution could not be recovered."
         )
+
+    # Apply a random row/column permutation after
+    # uniqueness has been established.
+    #
+    # Row/column permutations preserve the Latin-square
+    # property and preserve the number of solutions, while
+    # producing substantially more missing-cell layouts.
+
+    candidate_grid = candidate["grid"]
+    candidate_solution = candidate["solution_grid"]
+    candidate_positions = candidate["missing_positions"]
+
+    (
+        candidate_grid,
+        candidate_solution,
+        candidate_positions,
+    ) = transform_square(
+        grid=candidate_grid,
+        solution=candidate_solution,
+        missing_positions=candidate_positions,
+        rng=rng,
+    )
+
+    candidate["grid"] = candidate_grid
+    candidate["solution_grid"] = candidate_solution
+    candidate["missing_positions"] = candidate_positions
 
     positions = candidate[
         "missing_positions"
