@@ -458,3 +458,32 @@ class SequenceRule:
         len(sequence),
         grid_size
     )
+    def create_answer_options(
+    correct_answer: Figure,
+    distractors: list[Figure],
+) -> list[Figure]:
+    """
+    Create four answer choices:
+    one correct answer + three distractors.
+
+    Every option must be structurally different.
+    """
+
+    if len(distractors) != 3:
+        raise ValueError(
+            "Exactly 3 distractors are required."
+        )
+
+    options = [correct_answer, *distractors]
+
+    signatures = [
+        figure.signature()
+        for figure in options
+    ]
+
+    if len(set(signatures)) != 4:
+        raise ValueError(
+            "Answer options must be unique."
+        )
+
+    return options
