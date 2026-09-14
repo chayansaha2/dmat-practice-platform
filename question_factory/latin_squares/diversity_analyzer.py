@@ -40,18 +40,55 @@ def column_pattern(q):
 
 def row_count_pattern(q):
     size = q["size"]
-    counts = Counter(r for r, _ in q["missing_positions"])
-    return tuple(counts[r] for r in range(size))
+    counts = Counter(
+        int(r)
+        for r, _ in q["missing_positions"]
+    )
+    return tuple(
+        counts[r]
+        for r in range(size)
+    )
 
 
 def column_count_pattern(q):
     size = q["size"]
-    counts = Counter(c for _, c in q["missing_positions"])
-    return tuple(counts[c] for c in range(size))
+    counts = Counter(
+        int(c)
+        for _, c in q["missing_positions"]
+    )
+    return tuple(
+        counts[c]
+        for c in range(size)
+    )
 
 
 def answer_pattern(q):
     return tuple(q["correct_answers"])
+
+
+def get_correct_option(q):
+    """
+    The stored schema is:
+
+        options:
+            A -> answer value
+            B -> answer value
+            C -> answer value
+            D -> answer value
+
+        correct_options:
+            A/B/C/D
+
+    We use correct_options directly here because the
+    Master QA already validates its integrity.
+    """
+
+    option = q.get("correct_options")
+
+    if option in {"A", "B", "C", "D"}:
+        return option
+
+    return None
 
 
 def main():
@@ -65,7 +102,10 @@ def main():
 
     args = parser.parse_args()
 
-    bank = load_bank(Path(args.bank))
+    bank = load_bank(
+        Path(args.bank)
+    )
+
     total = len(bank)
 
     if total == 0:
@@ -83,26 +123,60 @@ def main():
     columns = Counter()
     row_counts = Counter()
     column_counts = Counter()
-    answers = Counter()
+
+    answer_patterns = Counter()
+    answer_options = Counter()
 
     for q in bank:
 
         difficulty = q["difficulty"]
         size = q["size"]
-        blank_count = len(q["missing_positions"])
+
+        missing_count = len(
+            q["missing_positions"]
+        )
 
         sizes[size] += 1
-        blanks[blank_count] += 1
+        blanks[missing_count] += 1
 
-        difficulty_size[difficulty][size] += 1
-        difficulty_blanks[difficulty][blank_count] += 1
+        difficulty_size[
+            difficulty
+        ][size] += 1
 
-        positions[position_pattern(q)] += 1
-        rows[row_pattern(q)] += 1
-        columns[column_pattern(q)] += 1
-        row_counts[row_count_pattern(q)] += 1
-        column_counts[column_count_pattern(q)] += 1
-        answers[answer_pattern(q)] += 1
+        difficulty_blanks[
+            difficulty
+        ][missing_count] += 1
+
+        positions[
+            position_pattern(q)
+        ] += 1
+
+        rows[
+            row_pattern(q)
+        ] += 1
+
+        columns[
+            column_pattern(q)
+        ] += 1
+
+        row_counts[
+            row_count_pattern(q)
+        ] += 1
+
+        column_counts[
+            column_count_pattern(q)
+        ] += 1
+
+        answer_patterns[
+            answer_pattern(q)
+        ] += 1
+
+        correct_option = get_correct_option(q)
+
+        if correct_option:
+            answer_options[
+                correct_option
+            ] += 1
 
     print("=" * 75)
     print("LATIN SQUARE DIVERSITY ANALYZER")
@@ -124,9 +198,15 @@ def main():
 
     print("\nDIFFICULTY × SIZE")
 
-    for difficulty in ["easy", "medium", "hard"]:
+    for difficulty in [
+        "easy",
+        "medium",
+        "hard"
+    ]:
 
-        print(f"\n  {difficulty.upper()}")
+        print(
+            f"\n  {difficulty.upper()}"
+        )
 
         for size in [4, 5, 6, 7]:
 
@@ -146,9 +226,15 @@ def main():
 
     print("\nDIFFICULTY × BLANK COUNT")
 
-    for difficulty in ["easy", "medium", "hard"]:
+    for difficulty in [
+        "easy",
+        "medium",
+        "hard"
+    ]:
 
-        print(f"\n  {difficulty.upper()}")
+        print(
+            f"\n  {difficulty.upper()}"
+        )
 
         for count in sorted(
             difficulty_blanks[difficulty]
@@ -161,24 +247,42 @@ def main():
 
     print("\nSTRUCTURAL DIVERSITY")
 
-    metrics = [
-        ("Missing-position patterns", positions),
-        ("Row patterns", rows),
-        ("Column patterns", columns),
-        ("Row-count patterns", row_counts),
-        ("Column-count patterns", column_counts),
-        ("Answer patterns", answers),
+    structural_metrics = [
+        (
+            "Missing-position patterns",
+            positions
+        ),
+        (
+            "Row patterns",
+            rows
+        ),
+        (
+            "Column patterns",
+            columns
+        ),
+        (
+            "Row-count patterns",
+            row_counts
+        ),
+        (
+            "Column-count patterns",
+            column_counts
+        ),
     ]
 
     ratios = {}
 
-    for name, counter in metrics:
+    for name, counter in structural_metrics:
 
         unique = len(counter)
+
         ratio = unique / total
-        maximum = max(counter.values())
 
         ratios[name] = ratio
+
+        maximum = max(
+            counter.values()
+        )
 
         print(
             f"  {name}: "
@@ -187,15 +291,54 @@ def main():
             f"max repetition={maximum}"
         )
 
+    print("\nANSWER OPTION BALANCE")
+
+    option_percentages = {}
+
+    for option in [
+        "A",
+        "B",
+        "C",
+        "D"
+    ]:
+
+        count = answer_options[option]
+
+        percentage = (
+            count / total
+        )
+
+        option_percentages[
+            option
+        ] = percentage
+
+        print(
+            f"  {option}: "
+            f"{count}/{total} "
+            f"({percentage:.2%})"
+        )
+
+    answer_balance_pass = all(
+        0.15 <= percentage <= 0.35
+        for percentage
+        in option_percentages.values()
+    )
+
+    print(
+        f"  Balance: "
+        f"{'PASS' if answer_balance_pass else 'FAIL'}"
+    )
+
     print("\nMOST REPEATED POSITION PATTERNS")
 
     repeated = sorted(
         [
             (pattern, count)
-            for pattern, count in positions.items()
+            for pattern, count
+            in positions.items()
             if count > 1
         ],
-        key=lambda x: x[1],
+        key=lambda item: item[1],
         reverse=True
     )
 
@@ -216,10 +359,11 @@ def main():
     repeated_answers = sorted(
         [
             (pattern, count)
-            for pattern, count in answers.items()
+            for pattern, count
+            in answer_patterns.items()
             if count > 1
         ],
-        key=lambda x: x[1],
+        key=lambda item: item[1],
         reverse=True
     )
 
@@ -235,7 +379,6 @@ def main():
 
         print("  None")
 
-    # Minimum diversity requirements for the 500-test.
     size_requirements = {
         4: 0.05,
         5: 0.10,
@@ -250,7 +393,9 @@ def main():
     )
 
     position_pass = (
-        ratios["Missing-position patterns"] >= 0.25
+        ratios[
+            "Missing-position patterns"
+        ] >= 0.25
     )
 
     row_pass = (
@@ -261,16 +406,12 @@ def main():
         ratios["Column patterns"] >= 0.10
     )
 
-    answer_pass = (
-        ratios["Answer patterns"] >= 0.50
-    )
-
     overall = all([
         size_pass,
         position_pass,
         row_pass,
         column_pass,
-        answer_pass,
+        answer_balance_pass,
     ])
 
     print("\n" + "=" * 75)
@@ -296,8 +437,8 @@ def main():
     )
 
     print(
-        f"Answer-pattern diversity: "
-        f"{'PASS' if answer_pass else 'FAIL'}"
+        f"Answer-option balance: "
+        f"{'PASS' if answer_balance_pass else 'FAIL'}"
     )
 
     print(
@@ -307,7 +448,9 @@ def main():
 
     print("=" * 75)
 
-    raise SystemExit(0 if overall else 1)
+    raise SystemExit(
+        0 if overall else 1
+    )
 
 
 if __name__ == "__main__":

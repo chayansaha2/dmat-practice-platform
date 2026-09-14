@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import random
+
 
 def generate_options(
     correct_answers: list[str],
@@ -8,10 +10,13 @@ def generate_options(
 ) -> dict:
 
     """
-    Options are generated from the complete answer signature.
+    Generate four answer choices from the complete answer signature.
 
-    For multi-blank questions the answer signature is the sequence
-    of answers in the displayed missing-cell order.
+    For multi-blank questions, the answer signature preserves
+    the displayed missing-cell order.
+
+    The four choices are shuffled deterministically so that the
+    correct answer is not always option A.
     """
 
     correct = "|".join(correct_answers)
@@ -30,10 +35,13 @@ def generate_options(
 
         signature = "|".join(candidate)
 
-        if signature != correct and signature not in distractors:
+        if (
+            signature != correct
+            and signature not in distractors
+        ):
             distractors.append(signature)
 
-    # Deterministic rotation.
+    # Deterministic rotation of distractors.
     rotation = seed % len(distractors)
 
     distractors = (
@@ -45,10 +53,25 @@ def generate_options(
         correct
     ] + distractors[:3]
 
-    option_labels = ["A", "B", "C", "D"]
+    # IMPORTANT:
+    # Shuffle the complete answer choices so the correct
+    # answer is distributed across A/B/C/D.
+    rng = random.Random(seed)
+
+    rng.shuffle(values)
+
+    option_labels = [
+        "A",
+        "B",
+        "C",
+        "D",
+    ]
 
     option_values = dict(
-        zip(option_labels, values)
+        zip(
+            option_labels,
+            values
+        )
     )
 
     correct_label = next(
