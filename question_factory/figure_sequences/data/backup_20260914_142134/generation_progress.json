@@ -1,0 +1,14 @@
+{
+  "targets": {
+    "easy": 5,
+    "medium": 5,
+    "hard": 5
+  },
+  "current_counts": {
+    "easy": 5,
+    "medium": 5,
+    "hard": 5
+  },
+  "total_saved": 15,
+  "timestamp": 1789374720.3702648
+}

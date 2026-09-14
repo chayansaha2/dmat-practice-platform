@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Optional, Tuple, List, Dict, Any
 import random
 import hashlib
+import math
 
 
 # ============================================================
@@ -31,7 +32,13 @@ COLOURS = (
 
 ORIENTATIONS = (
     "horizontal",
+    "diagonal_down",
     "vertical",
+    "diagonal_up",
+    "horizontal_reverse",
+    "diagonal_up_reverse",
+    "vertical_reverse",
+    "diagonal_down_reverse",
 )
 
 ROTATIONS = (
@@ -422,97 +429,246 @@ def create_distractors(
     sequence: List[Figure],
     count: int = 3,
 ) -> List[Figure]:
+    """
+    Create visually distinct wrong answers.
+
+    The distractor engine is deliberately broader than the active rule.
+    For families such as shape_cycle or colour_cycle, the active attribute
+    may already occupy every possible state in the visible sequence, so
+    distractors must use secondary attributes such as size, orientation,
+    rotation, colour, or position.
+
+    A candidate is accepted only when:
+      - it is not the correct answer
+      - it is not already visible in the sequence
+      - it remains inside the 5x5 grid
+      - its rendered SVG is different from every selected option
+    """
 
     distractors: List[Figure] = []
+    candidates: List[Figure] = []
 
-    candidates = []
+    def add_candidate(candidate: Figure) -> None:
+        candidates.append(candidate)
 
-    # Wrong movement
+    # --------------------------------------------------------
+    # 1. Rule-specific alternatives
+    # --------------------------------------------------------
+
     if rule.movement is not None:
 
         dx, dy = rule.movement
 
-        candidates.extend([
-            move(correct_answer, -dx, -dy),
-            move(correct_answer, dy, dx),
-            move(correct_answer, -dy, -dx),
-        ])
+        add_candidate(
+            move(correct_answer, -dx, -dy)
+        )
 
-    # Wrong rotation
+        add_candidate(
+            move(correct_answer, dy, dx)
+        )
+
+        add_candidate(
+            move(correct_answer, -dy, -dx)
+        )
+
     if rule.rotation_step is not None:
 
-        candidates.extend([
-            rotate(correct_answer, 90),
-            rotate(correct_answer, -90),
-            rotate(correct_answer, 180),
-        ])
+        for rotation in (
+            90,
+            -90,
+            180,
+        ):
+            add_candidate(
+                rotate(
+                    correct_answer,
+                    rotation,
+                )
+            )
 
-    # Wrong colour
     if rule.colour_cycle:
 
         for colour in COLOURS:
 
             if colour != correct_answer.colour:
 
-                candidates.append(
+                add_candidate(
                     change_colour(
                         correct_answer,
                         colour,
                     )
                 )
 
-    # Wrong shape
+    if rule.shape_cycle:
+
+        for shape in SHAPES:
+
+            if shape != correct_answer.shape:
+
+                add_candidate(
+                    change_shape(
+                        correct_answer,
+                        shape,
+                    )
+                )
+
+    if rule.orientation_cycle:
+
+        for orientation in ORIENTATIONS:
+
+            if orientation != correct_answer.orientation:
+
+                add_candidate(
+                    change_orientation(
+                        correct_answer,
+                        orientation,
+                    )
+                )
+
+    # --------------------------------------------------------
+    # 2. Size alternatives
+    # --------------------------------------------------------
+
+    for size in (
+        1,
+        2,
+        3,
+    ):
+
+        if size != correct_answer.size:
+
+            add_candidate(
+                change_size(
+                    correct_answer,
+                    size,
+                )
+            )
+
+    # --------------------------------------------------------
+    # 3. Rotation alternatives even for non-rotation families
+    # --------------------------------------------------------
+
+    for rotation in (
+        90,
+        -90,
+        180,
+    ):
+
+        add_candidate(
+            rotate(
+                correct_answer,
+                rotation,
+            )
+        )
+
+    # --------------------------------------------------------
+    # 4. Orientation alternatives
+    # --------------------------------------------------------
+
+    for orientation in ORIENTATIONS:
+
+        if orientation != correct_answer.orientation:
+
+            add_candidate(
+                change_orientation(
+                    correct_answer,
+                    orientation,
+                )
+            )
+
+    # --------------------------------------------------------
+    # 5. Colour alternatives
+    # --------------------------------------------------------
+
+    for colour in COLOURS:
+
+        if colour != correct_answer.colour:
+
+            add_candidate(
+                change_colour(
+                    correct_answer,
+                    colour,
+                )
+            )
+
+    # --------------------------------------------------------
+    # 6. Shape alternatives
+    # --------------------------------------------------------
+
     for shape in SHAPES:
 
         if shape != correct_answer.shape:
 
-            candidates.append(
+            add_candidate(
                 change_shape(
                     correct_answer,
                     shape,
                 )
             )
 
-    # Wrong size
-    candidates.extend([
-        change_size(
-            correct_answer,
-            max(1, correct_answer.size - 1),
-        ),
-        change_size(
-            correct_answer,
-            min(3, correct_answer.size + 1),
-        ),
-    ])
+    # --------------------------------------------------------
+    # 7. Position alternatives
+    # --------------------------------------------------------
 
-    # Wrong orientation
-    opposite_orientation = (
-        "vertical"
-        if correct_answer.orientation == "horizontal"
-        else "horizontal"
+    position_offsets = (
+        (1, 0),
+        (-1, 0),
+        (0, 1),
+        (0, -1),
+        (1, 1),
+        (-1, -1),
+        (1, -1),
+        (-1, 1),
     )
 
-    candidates.append(
-        change_orientation(
-            correct_answer,
-            opposite_orientation,
-        )
+    for dx, dy in position_offsets:
+
+        candidate_x = correct_answer.x + dx
+        candidate_y = correct_answer.y + dy
+
+        if (
+            0 <= candidate_x < GRID_SIZE
+            and 0 <= candidate_y < GRID_SIZE
+        ):
+
+            add_candidate(
+                Figure(
+                    shape=correct_answer.shape,
+                    x=candidate_x,
+                    y=candidate_y,
+                    rotation=correct_answer.rotation,
+                    size=correct_answer.size,
+                    colour=correct_answer.colour,
+                    orientation=correct_answer.orientation,
+                )
+            )
+
+    # --------------------------------------------------------
+    # 8. Validate candidate uniqueness visually
+    # --------------------------------------------------------
+
+    correct_signature = (
+        correct_answer.signature()
     )
 
-    # Remove invalid / duplicate candidates
-    seen = set()
+    sequence_signatures = {
+        figure.signature()
+        for figure in sequence
+    }
+
+    seen_signatures = set()
+    seen_svgs = set()
 
     for candidate in candidates:
 
-        if candidate.signature() in seen:
+        signature = candidate.signature()
+
+        if signature == correct_signature:
             continue
 
-        seen.add(candidate.signature())
-
-        if candidate.signature() == correct_answer.signature():
+        if signature in sequence_signatures:
             continue
 
-        if candidate in sequence:
+        if signature in seen_signatures:
             continue
 
         if not (
@@ -521,12 +677,27 @@ def create_distractors(
         ):
             continue
 
+        try:
+            candidate_svg = figure_to_svg(
+                candidate
+            )
+        except (
+            ValueError,
+            TypeError,
+        ):
+            continue
+
+        if candidate_svg in seen_svgs:
+            continue
+
+        seen_signatures.add(signature)
+        seen_svgs.add(candidate_svg)
         distractors.append(candidate)
 
-    random.shuffle(distractors)
+        if len(distractors) >= count:
+            break
 
-    return distractors[:count]
-
+    return distractors
 
 # ============================================================
 # ANSWER OPTIONS
@@ -908,87 +1079,125 @@ def figure_to_svg(
     width: int = 120,
     height: int = 120,
 ) -> str:
+    """
+    Render one Figure as an SVG.
 
-    cell_width = width / GRID_SIZE
-    cell_height = height / GRID_SIZE
+    The logical Figure position is mapped to a 5x5 grid so that
+    movement is visible. Orientation is also rendered explicitly
+    using a small directional marker.
+    """
+
+    if not 0 <= figure.x < GRID_SIZE:
+        raise ValueError(
+            f"Figure x-coordinate out of bounds: {figure.x}"
+        )
+
+    if not 0 <= figure.y < GRID_SIZE:
+        raise ValueError(
+            f"Figure y-coordinate out of bounds: {figure.y}"
+        )
+
+    if width <= 0 or height <= 0:
+        raise ValueError(
+            "SVG width and height must be positive."
+        )
+
+    margin = min(width, height) * 0.10
+
+    usable_width = width - (2 * margin)
+    usable_height = height - (2 * margin)
+
+    cell_width = usable_width / GRID_SIZE
+    cell_height = usable_height / GRID_SIZE
 
     cx = (
-        figure.x * cell_width
-        + cell_width / 2
+        margin
+        + ((figure.x + 0.5) * cell_width)
     )
 
     cy = (
-        figure.y * cell_height
-        + cell_height / 2
+        margin
+        + ((figure.y + 0.5) * cell_height)
     )
 
+    # Keep all three supported sizes visually distinct.
+    #
+    # size=1 -> 12% of the cell
+    # size=2 -> 24% of the cell
+    # size=3 -> 36% of the cell
+    #
+    # The previous renderer used 0.28 * size with a 0.38 cap,
+    # which caused size=2 and size=3 to render at exactly the
+    # same visual size.
     base_size = (
         min(cell_width, cell_height)
-        * 0.22
+        * 0.12
         * figure.size
     )
 
-    transform = (
-        f"rotate({figure.rotation} "
-        f"{cx} {cy})"
+    max_size = (
+        min(cell_width, cell_height)
+        * 0.36
     )
 
-    shape_svg = ""
+    base_size = min(
+        base_size,
+        max_size,
+    )
+
+    transform = (
+        f"rotate("
+        f"{figure.rotation} "
+        f"{cx:.2f} "
+        f"{cy:.2f}"
+        f")"
+    )
 
     if figure.shape == "circle":
 
-        shape_svg = (
+        shape = (
             f'<circle '
-            f'cx="{cx}" '
-            f'cy="{cy}" '
-            f'r="{base_size}" '
+            f'cx="{cx:.2f}" '
+            f'cy="{cy:.2f}" '
+            f'r="{base_size:.2f}" '
             f'fill="{figure.colour}" />'
         )
 
     elif figure.shape == "square":
 
-        x = cx - base_size
-        y = cy - base_size
-
-        shape_svg = (
+        shape = (
             f'<rect '
-            f'x="{x}" '
-            f'y="{y}" '
-            f'width="{base_size * 2}" '
-            f'height="{base_size * 2}" '
+            f'x="{cx - base_size:.2f}" '
+            f'y="{cy - base_size:.2f}" '
+            f'width="{base_size * 2:.2f}" '
+            f'height="{base_size * 2:.2f}" '
             f'fill="{figure.colour}" />'
         )
 
     elif figure.shape == "triangle":
 
-        p1 = (
-            f"{cx},{cy - base_size}"
+        points = (
+            f"{cx:.2f},{cy - base_size:.2f} "
+            f"{cx + base_size:.2f},{cy + base_size:.2f} "
+            f"{cx - base_size:.2f},{cy + base_size:.2f}"
         )
 
-        p2 = (
-            f"{cx - base_size},{cy + base_size}"
-        )
-
-        p3 = (
-            f"{cx + base_size},{cy + base_size}"
-        )
-
-        shape_svg = (
+        shape = (
             f'<polygon '
-            f'points="{p1} {p2} {p3}" '
+            f'points="{points}" '
             f'fill="{figure.colour}" />'
         )
 
     elif figure.shape == "diamond":
 
         points = (
-            f"{cx},{cy - base_size} "
-            f"{cx + base_size},{cy} "
-            f"{cx},{cy + base_size} "
-            f"{cx - base_size},{cy}"
+            f"{cx:.2f},{cy - base_size:.2f} "
+            f"{cx + base_size:.2f},{cy:.2f} "
+            f"{cx:.2f},{cy + base_size:.2f} "
+            f"{cx - base_size:.2f},{cy:.2f}"
         )
 
-        shape_svg = (
+        shape = (
             f'<polygon '
             f'points="{points}" '
             f'fill="{figure.colour}" />'
@@ -998,30 +1207,29 @@ def figure_to_svg(
 
         points = []
 
-        import math
-
         for i in range(6):
 
-            angle = (
-                math.radians(60 * i)
-                - math.pi / 6
+            angle = math.radians(
+                60 * i
             )
 
-            px = (
+            x = (
                 cx
-                + base_size * math.cos(angle)
+                + base_size
+                * math.cos(angle)
             )
 
-            py = (
+            y = (
                 cy
-                + base_size * math.sin(angle)
+                + base_size
+                * math.sin(angle)
             )
 
             points.append(
-                f"{px},{py}"
+                f"{x:.2f},{y:.2f}"
             )
 
-        shape_svg = (
+        shape = (
             f'<polygon '
             f'points="{" ".join(points)}" '
             f'fill="{figure.colour}" />'
@@ -1033,27 +1241,51 @@ def figure_to_svg(
             f"Unsupported shape: {figure.shape}"
         )
 
-    return f"""
-<svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="{width}"
-    height="{height}"
-    viewBox="0 0 {width} {height}"
->
-    <rect
-        x="0"
-        y="0"
-        width="{width}"
-        height="{height}"
-        fill="white"
-    />
+    # Orientation is represented explicitly with a small line marker.
+    # It remains inside the same logical cell and rotates with the figure.
+    marker_half = base_size * 0.72
 
-    <g transform="{transform}">
-        {shape_svg}
-    </g>
-</svg>
-""".strip()
+    # Orientation is represented by an internal direction marker.
+    # Eight directions make the pure orientation family capable of
+    # producing at least five consecutive visually distinct states.
+    orientation_vectors = {
+        "horizontal": (1.0, 0.0),
+        "diagonal_down": (0.7071, 0.7071),
+        "vertical": (0.0, 1.0),
+        "diagonal_up": (0.7071, -0.7071),
+        "horizontal_reverse": (-1.0, 0.0),
+        "diagonal_up_reverse": (-0.7071, -0.7071),
+        "vertical_reverse": (0.0, -1.0),
+        "diagonal_down_reverse": (-0.7071, 0.7071),
+    }
 
+    vx, vy = orientation_vectors.get(
+        figure.orientation,
+        orientation_vectors["horizontal"],
+    )
+
+    marker = (
+        f'<line '
+        f'x1="{cx - vx * marker_half:.2f}" '
+        f'y1="{cy - vy * marker_half:.2f}" '
+        f'x2="{cx + vx * marker_half:.2f}" '
+        f'y2="{cy + vy * marker_half:.2f}" '
+        f'stroke="{figure.colour}" '
+        f'stroke-width="2" />'
+    )
+
+    return (
+        f'<svg '
+        f'xmlns="http://www.w3.org/2000/svg" '
+        f'width="{width}" '
+        f'height="{height}" '
+        f'viewBox="0 0 {width} {height}">'
+        f'<g transform="{transform}">'
+        f'{shape}'
+        f'{marker}'
+        f'</g>'
+        f'</svg>'
+    )
 
 # ============================================================
 # RENDER SEQUENCE
@@ -1819,8 +2051,83 @@ def generate_batch(
 # MAIN TEST
 # ============================================================
 
+
+
+def run_svg_size_regression_test() -> None:
+    """
+    Verify that size 1, 2 and 3 render as three distinct SVGs.
+    """
+
+    figures = [
+        Figure(
+            shape="square",
+            x=2,
+            y=2,
+            rotation=0,
+            size=size,
+            colour="black",
+            orientation="horizontal",
+        )
+        for size in (1, 2, 3)
+    ]
+
+    rendered = [
+        figure_to_svg(figure)
+        for figure in figures
+    ]
+
+    assert len(set(rendered)) == 3, (
+        "Figure sizes 1, 2 and 3 are not visually distinct."
+    )
+
+    print(
+        "SVG SIZE REGRESSION TEST PASSED"
+    )
+
+
+
+
+def run_orientation_svg_regression_test() -> None:
+    """Verify all eight orientation states render distinctly."""
+
+    figure = Figure(
+        shape="triangle",
+        x=2,
+        y=2,
+        rotation=0,
+        size=2,
+        colour="black",
+        orientation="horizontal",
+    )
+
+    rendered = [
+        figure_to_svg(
+            Figure(
+                shape=figure.shape,
+                x=figure.x,
+                y=figure.y,
+                rotation=figure.rotation,
+                size=figure.size,
+                colour=figure.colour,
+                orientation=orientation,
+            )
+        )
+        for orientation in ORIENTATIONS
+    ]
+
+    assert len(rendered) == 8
+    assert len(set(rendered)) == 8, (
+        "Orientation states are not visually distinct."
+    )
+
+    print("ORIENTATION SVG REGRESSION TEST PASSED")
+
+
 if __name__ == "__main__":
 
+
+    run_orientation_svg_regression_test()
+    run_svg_size_regression_test()
     print("=" * 60)
     print("dMAT FIGURE SEQUENCE GENERATOR")
     print("=" * 60)

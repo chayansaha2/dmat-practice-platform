@@ -1,0 +1,38 @@
+{
+  "updated_at": 1789397210.6620986,
+  "seed": 12345,
+  "bank_path": "/workspaces/dmat-practice-platform/question_factory/figure_sequences/data/figure_sequence_bank.jsonl",
+  "planned_total": 34,
+  "completed": 34,
+  "remaining": 0,
+  "stats": {
+    "generated": 34,
+    "accepted": 34,
+    "rejected": 0,
+    "generation_errors": 0
+  },
+  "family_counts": {
+    "horizontal_movement": 2,
+    "vertical_movement": 2,
+    "diagonal_movement": 2,
+    "rotation": 2,
+    "colour_cycle": 2,
+    "shape_cycle": 2,
+    "orientation_cycle": 2,
+    "movement_rotation": 2,
+    "movement_colour": 2,
+    "rotation_colour": 2,
+    "movement_shape": 2,
+    "rotation_shape": 2,
+    "boundary_bounce": 2,
+    "movement_rotation_colour": 2,
+    "movement_rotation_shape": 2,
+    "rotation_colour_shape": 2,
+    "full_combination": 2
+  },
+  "difficulty_counts": {
+    "easy": 14,
+    "medium": 12,
+    "hard": 8
+  }
+}
