@@ -1,51 +1,16 @@
-"""
-dMAT Figure Sequence Engine
-
-Deterministic engine for generating and validating
-original Figure Sequence practice questions.
-"""
+from __future__ import annotations
 
 from dataclasses import dataclass
-import math
+from typing import Optional, Tuple, List, Dict, Any
+import random
+import hashlib
 
 
 # ============================================================
-# CORE FIGURE OBJECT
+# CONFIGURATION
 # ============================================================
 
-@dataclass(frozen=True)
-class Figure:
-    """
-    Represents one figure in a sequence.
-    """
-
-    shape: str
-    x: int
-    y: int
-    rotation: int = 0
-    size: int = 1
-    colour: str = "black"
-    orientation: str = "horizontal"
-
-    def signature(self) -> tuple:
-        """
-        Unique structural representation of this figure.
-        """
-
-        return (
-            self.shape,
-            self.x,
-            self.y,
-            self.rotation % 360,
-            self.size,
-            self.colour,
-            self.orientation,
-        )
-
-
-# ============================================================
-# SUPPORTED VALUES
-# ============================================================
+GRID_SIZE = 5
 
 SHAPES = (
     "circle",
@@ -59,6 +24,7 @@ COLOURS = (
     "black",
     "blue",
     "green",
+    "red",
     "orange",
     "purple",
 )
@@ -70,14 +36,36 @@ ORIENTATIONS = (
 
 ROTATIONS = (
     0,
-    45,
     90,
-    135,
     180,
-    225,
     270,
-    315,
 )
+
+
+# ============================================================
+# FIGURE
+# ============================================================
+
+@dataclass(frozen=True)
+class Figure:
+    shape: str
+    x: int
+    y: int
+    rotation: int = 0
+    size: int = 1
+    colour: str = "black"
+    orientation: str = "horizontal"
+
+    def signature(self) -> Tuple:
+        return (
+            self.shape,
+            self.x,
+            self.y,
+            self.rotation,
+            self.size,
+            self.colour,
+            self.orientation,
+        )
 
 
 # ============================================================
@@ -88,26 +76,12 @@ def move(
     figure: Figure,
     dx: int,
     dy: int,
-    grid_size: int = 5,
 ) -> Figure:
-
-    new_x = figure.x + dx
-    new_y = figure.y + dy
-
-    if not 0 <= new_x < grid_size:
-        raise ValueError(
-            "Figure would leave the grid."
-        )
-
-    if not 0 <= new_y < grid_size:
-        raise ValueError(
-            "Figure would leave the grid."
-        )
 
     return Figure(
         shape=figure.shape,
-        x=new_x,
-        y=new_y,
+        x=figure.x + dx,
+        y=figure.y + dy,
         rotation=figure.rotation,
         size=figure.size,
         colour=figure.colour,
@@ -120,15 +94,11 @@ def rotate(
     degrees: int,
 ) -> Figure:
 
-    new_rotation = (
-        figure.rotation + degrees
-    ) % 360
-
     return Figure(
         shape=figure.shape,
         x=figure.x,
         y=figure.y,
-        rotation=new_rotation,
+        rotation=(figure.rotation + degrees) % 360,
         size=figure.size,
         colour=figure.colour,
         orientation=figure.orientation,
@@ -139,11 +109,6 @@ def change_colour(
     figure: Figure,
     colour: str,
 ) -> Figure:
-
-    if colour not in COLOURS:
-        raise ValueError(
-            f"Unsupported colour: {colour}"
-        )
 
     return Figure(
         shape=figure.shape,
@@ -161,11 +126,6 @@ def change_size(
     size: int,
 ) -> Figure:
 
-    if size not in (1, 2, 3):
-        raise ValueError(
-            "Size must be 1, 2, or 3."
-        )
-
     return Figure(
         shape=figure.shape,
         x=figure.x,
@@ -182,11 +142,6 @@ def change_orientation(
     orientation: str,
 ) -> Figure:
 
-    if orientation not in ORIENTATIONS:
-        raise ValueError(
-            f"Unsupported orientation: {orientation}"
-        )
-
     return Figure(
         shape=figure.shape,
         x=figure.x,
@@ -202,11 +157,6 @@ def change_shape(
     figure: Figure,
     shape: str,
 ) -> Figure:
-
-    if shape not in SHAPES:
-        raise ValueError(
-            f"Unsupported shape: {shape}"
-        )
 
     return Figure(
         shape=shape,
@@ -227,17 +177,7 @@ def move_with_boundary(
     figure: Figure,
     dx: int,
     dy: int,
-    grid_size: int = 5,
-    behavior: str = "bounce",
-) -> tuple[Figure, int, int]:
-
-    if behavior not in (
-        "stop",
-        "bounce",
-    ):
-        raise ValueError(
-            "Boundary behavior must be 'stop' or 'bounce'."
-        )
+) -> Tuple[Figure, Tuple[int, int]]:
 
     new_x = figure.x + dx
     new_y = figure.y + dy
@@ -245,25 +185,13 @@ def move_with_boundary(
     new_dx = dx
     new_dy = dy
 
-    if not 0 <= new_x < grid_size:
+    if new_x < 0 or new_x >= GRID_SIZE:
+        new_dx = -dx
+        new_x = figure.x + new_dx
 
-        if behavior == "stop":
-            new_x = figure.x
-            new_dx = 0
-
-        else:
-            new_dx = -dx
-            new_x = figure.x + new_dx
-
-    if not 0 <= new_y < grid_size:
-
-        if behavior == "stop":
-            new_y = figure.y
-            new_dy = 0
-
-        else:
-            new_dy = -dy
-            new_y = figure.y + new_dy
+    if new_y < 0 or new_y >= GRID_SIZE:
+        new_dy = -dy
+        new_y = figure.y + new_dy
 
     new_figure = Figure(
         shape=figure.shape,
@@ -275,11 +203,7 @@ def move_with_boundary(
         orientation=figure.orientation,
     )
 
-    return (
-        new_figure,
-        new_dx,
-        new_dy,
-    )
+    return new_figure, (new_dx, new_dy)
 
 
 # ============================================================
@@ -288,163 +212,176 @@ def move_with_boundary(
 
 @dataclass(frozen=True)
 class SequenceRule:
+    movement: Optional[Tuple[int, int]] = None
+    rotation_step: Optional[int] = None
+    colour_cycle: Optional[Tuple[str, ...]] = None
+    size_step: Optional[int] = None
+    orientation_cycle: Optional[Tuple[str, ...]] = None
+    shape_cycle: Optional[Tuple[str, ...]] = None
+    boundary: str = "stop"
 
-    name: str
-    dx: int = 0
-    dy: int = 0
-    rotation_step: int = 0
-
-    colour_cycle: tuple[str, ...] = ()
-    shape_cycle: tuple[str, ...] = ()
-    size_cycle: tuple[int, ...] = ()
-    orientation_cycle: tuple[str, ...] = ()
-
-    boundary_behavior: str = "stop"
-
-    def signature(self) -> tuple:
-
+    def signature(self) -> Tuple:
         return (
-            self.name,
-            self.dx,
-            self.dy,
+            self.movement,
             self.rotation_step,
             self.colour_cycle,
-            self.shape_cycle,
-            self.size_cycle,
+            self.size_step,
             self.orientation_cycle,
-            self.boundary_behavior,
+            self.shape_cycle,
+            self.boundary,
         )
 
+
+# ============================================================
+# APPLY ONE RULE
+# ============================================================
 
 def apply_rule(
     figure: Figure,
     rule: SequenceRule,
-    step_number: int,
-    grid_size: int = 5,
-) -> Figure:
+    step_index: int,
+    direction: Optional[Tuple[int, int]] = None,
+) -> Tuple[Figure, Optional[Tuple[int, int]]]:
 
-    current = figure
+    current_direction = direction
 
-    if rule.dx != 0 or rule.dy != 0:
+    # Movement
+    if rule.movement is not None:
 
-        if rule.boundary_behavior == "stop":
+        dx, dy = (
+            current_direction
+            if current_direction is not None
+            else rule.movement
+        )
 
-            current = move(
-                current,
-                rule.dx,
-                rule.dy,
-                grid_size,
+        if rule.boundary == "bounce":
+
+            figure, current_direction = move_with_boundary(
+                figure,
+                dx,
+                dy,
             )
+
+        elif rule.boundary == "stop":
+
+            new_x = figure.x + dx
+            new_y = figure.y + dy
+
+            if (
+                0 <= new_x < GRID_SIZE
+                and 0 <= new_y < GRID_SIZE
+            ):
+                figure = move(
+                    figure,
+                    dx,
+                    dy,
+                )
 
         else:
 
-            current, _, _ = move_with_boundary(
-                current,
-                rule.dx,
-                rule.dy,
-                grid_size,
-                rule.boundary_behavior,
+            figure = move(
+                figure,
+                dx,
+                dy,
             )
 
-    if rule.rotation_step != 0:
+    # Rotation
+    if rule.rotation_step is not None:
 
-        current = rotate(
-            current,
+        figure = rotate(
+            figure,
             rule.rotation_step,
         )
 
+    # Colour
     if rule.colour_cycle:
 
-        colour = rule.colour_cycle[
-            step_number
-            % len(rule.colour_cycle)
-        ]
+        colour_index = step_index % len(rule.colour_cycle)
 
-        current = change_colour(
-            current,
-            colour,
+        figure = change_colour(
+            figure,
+            rule.colour_cycle[colour_index],
         )
 
-    if rule.shape_cycle:
+    # Size
+    if rule.size_step is not None:
 
-        shape = rule.shape_cycle[
-            step_number
-            % len(rule.shape_cycle)
-        ]
+        new_size = figure.size + rule.size_step
 
-        current = change_shape(
-            current,
-            shape,
+        new_size = max(
+            1,
+            min(3, new_size),
         )
 
-    if rule.size_cycle:
-
-        size = rule.size_cycle[
-            step_number
-            % len(rule.size_cycle)
-        ]
-
-        current = change_size(
-            current,
-            size,
+        figure = change_size(
+            figure,
+            new_size,
         )
 
+    # Orientation
     if rule.orientation_cycle:
 
-        orientation = rule.orientation_cycle[
-            step_number
-            % len(rule.orientation_cycle)
-        ]
-
-        current = change_orientation(
-            current,
-            orientation,
+        orientation_index = (
+            step_index % len(rule.orientation_cycle)
         )
 
-    return current
+        figure = change_orientation(
+            figure,
+            rule.orientation_cycle[
+                orientation_index
+            ],
+        )
 
+    # Shape
+    if rule.shape_cycle:
+
+        shape_index = step_index % len(rule.shape_cycle)
+
+        figure = change_shape(
+            figure,
+            rule.shape_cycle[
+                shape_index
+            ],
+        )
+
+    return figure, current_direction
+
+
+# ============================================================
+# GENERATE SEQUENCE
+# ============================================================
 
 def generate_sequence(
     start_figure: Figure,
     rule: SequenceRule,
-    length: int = 5,
-    grid_size: int = 5,
-) -> list[Figure]:
+    length: int = 4,
+) -> List[Figure]:
 
-    if length < 2:
-        raise ValueError(
-            "Sequence length must be at least 2."
-        )
+    sequence = [start_figure]
 
-    sequence = [
-        start_figure
-    ]
+    direction = rule.movement
 
-    current = start_figure
+    for step in range(1, length):
 
-    for step in range(
-        1,
-        length,
-    ):
-
-        current = apply_rule(
-            current,
+        next_figure, direction = apply_rule(
+            sequence[-1],
             rule,
             step,
-            grid_size,
+            direction,
         )
 
-        sequence.append(
-            current
-        )
+        sequence.append(next_figure)
 
     return sequence
 
 
+# ============================================================
+# GET NEXT FIGURE
+# ============================================================
+
 def get_next_figure(
-    sequence: list[Figure],
+    sequence: List[Figure],
     rule: SequenceRule,
-    grid_size: int = 5,
 ) -> Figure:
 
     if not sequence:
@@ -452,12 +389,143 @@ def get_next_figure(
             "Sequence cannot be empty."
         )
 
-    return apply_rule(
+    direction = rule.movement
+
+    for step in range(1, len(sequence) + 1):
+
+        if step < len(sequence):
+
+            _, direction = apply_rule(
+                sequence[step - 1],
+                rule,
+                step,
+                direction,
+            )
+
+    next_figure, _ = apply_rule(
         sequence[-1],
         rule,
         len(sequence),
-        grid_size,
+        direction,
     )
+
+    return next_figure
+
+
+# ============================================================
+# DISTRACTORS
+# ============================================================
+
+def create_distractors(
+    correct_answer: Figure,
+    rule: SequenceRule,
+    sequence: List[Figure],
+    count: int = 3,
+) -> List[Figure]:
+
+    distractors: List[Figure] = []
+
+    candidates = []
+
+    # Wrong movement
+    if rule.movement is not None:
+
+        dx, dy = rule.movement
+
+        candidates.extend([
+            move(correct_answer, -dx, -dy),
+            move(correct_answer, dy, dx),
+            move(correct_answer, -dy, -dx),
+        ])
+
+    # Wrong rotation
+    if rule.rotation_step is not None:
+
+        candidates.extend([
+            rotate(correct_answer, 90),
+            rotate(correct_answer, -90),
+            rotate(correct_answer, 180),
+        ])
+
+    # Wrong colour
+    if rule.colour_cycle:
+
+        for colour in COLOURS:
+
+            if colour != correct_answer.colour:
+
+                candidates.append(
+                    change_colour(
+                        correct_answer,
+                        colour,
+                    )
+                )
+
+    # Wrong shape
+    for shape in SHAPES:
+
+        if shape != correct_answer.shape:
+
+            candidates.append(
+                change_shape(
+                    correct_answer,
+                    shape,
+                )
+            )
+
+    # Wrong size
+    candidates.extend([
+        change_size(
+            correct_answer,
+            max(1, correct_answer.size - 1),
+        ),
+        change_size(
+            correct_answer,
+            min(3, correct_answer.size + 1),
+        ),
+    ])
+
+    # Wrong orientation
+    opposite_orientation = (
+        "vertical"
+        if correct_answer.orientation == "horizontal"
+        else "horizontal"
+    )
+
+    candidates.append(
+        change_orientation(
+            correct_answer,
+            opposite_orientation,
+        )
+    )
+
+    # Remove invalid / duplicate candidates
+    seen = set()
+
+    for candidate in candidates:
+
+        if candidate.signature() in seen:
+            continue
+
+        seen.add(candidate.signature())
+
+        if candidate.signature() == correct_answer.signature():
+            continue
+
+        if candidate in sequence:
+            continue
+
+        if not (
+            0 <= candidate.x < GRID_SIZE
+            and 0 <= candidate.y < GRID_SIZE
+        ):
+            continue
+
+        distractors.append(candidate)
+
+    random.shuffle(distractors)
+
+    return distractors[:count]
 
 
 # ============================================================
@@ -466,722 +534,211 @@ def get_next_figure(
 
 def create_answer_options(
     correct_answer: Figure,
-    distractors: list[Figure],
-) -> list[Figure]:
-
-    if len(distractors) != 3:
-        raise ValueError(
-            "Exactly 3 distractors are required."
-        )
+    distractors: List[Figure],
+) -> Tuple[List[Tuple[str, Figure]], str]:
 
     options = [
-        correct_answer,
-        *distractors,
+        ("A", correct_answer),
+        *[
+            (chr(66 + index), figure)
+            for index, figure in enumerate(distractors)
+        ],
     ]
 
-    signatures = [
-        figure.signature()
-        for figure in options
-    ]
+    random.shuffle(options)
 
-    if len(set(signatures)) != 4:
-        raise ValueError(
-            "Answer options must be unique."
+    labelled_options = []
+
+    correct_label = ""
+
+    for index, (_, figure) in enumerate(options):
+
+        label = chr(65 + index)
+
+        labelled_options.append(
+            (label, figure)
         )
 
-    return options
+        if figure.signature() == correct_answer.signature():
 
+            correct_label = label
 
-def create_distractors(
-    correct: Figure,
-    rule: SequenceRule,
-) -> list[Figure]:
-
-    distractors = []
-
-    # Distractor 1:
-    # Previous rotation
-
-    wrong_rotation = Figure(
-        shape=correct.shape,
-        x=correct.x,
-        y=correct.y,
-        rotation=(
-            correct.rotation
-            - rule.rotation_step
-        ) % 360,
-        size=correct.size,
-        colour=correct.colour,
-        orientation=correct.orientation,
-    )
-
-    distractors.append(
-        wrong_rotation
-    )
-
-    # Distractor 2:
-    # Previous position
-
-    wrong_x = (
-        correct.x - rule.dx
-    )
-
-    wrong_y = (
-        correct.y - rule.dy
-    )
-
-    if wrong_x < 0:
-        wrong_x = correct.x + 1
-
-    if wrong_y < 0:
-        wrong_y = correct.y + 1
-
-    wrong_position = Figure(
-        shape=correct.shape,
-        x=wrong_x,
-        y=wrong_y,
-        rotation=correct.rotation,
-        size=correct.size,
-        colour=correct.colour,
-        orientation=correct.orientation,
-    )
-
-    distractors.append(
-        wrong_position
-    )
-
-    # Distractor 3:
-    # Different shape
-
-    alternative_shape = next(
-        shape
-        for shape in SHAPES
-        if shape != correct.shape
-    )
-
-    wrong_shape = Figure(
-        shape=alternative_shape,
-        x=correct.x,
-        y=correct.y,
-        rotation=correct.rotation,
-        size=correct.size,
-        colour=correct.colour,
-        orientation=correct.orientation,
-    )
-
-    distractors.append(
-        wrong_shape
-    )
-
-    # Remove duplicates
-
-    unique = []
-    signatures = set()
-
-    for figure in distractors:
-
-        signature = figure.signature()
-
-        if (
-            signature != correct.signature()
-            and signature not in signatures
-        ):
-
-            unique.append(
-                figure
-            )
-
-            signatures.add(
-                signature
-            )
-
-    if len(unique) != 3:
-        raise ValueError(
-            "Could not create three unique distractors."
-        )
-
-    return unique
+    return labelled_options, correct_label
 
 
 # ============================================================
-# BASIC QUESTION BUILDER
-# ============================================================
-
-def build_figure_question(
-    start_figure: Figure,
-    rule: SequenceRule,
-    difficulty: str = "medium",
-    sequence_length: int = 5,
-) -> dict:
-
-    if difficulty not in (
-        "easy",
-        "medium",
-        "hard",
-    ):
-        raise ValueError(
-            "Difficulty must be easy, medium, or hard."
-        )
-
-    sequence = generate_sequence(
-        start_figure=start_figure,
-        rule=rule,
-        length=sequence_length,
-    )
-
-    correct_answer = get_next_figure(
-        sequence=sequence,
-        rule=rule,
-    )
-
-    distractors = create_distractors(
-        correct=correct_answer,
-        rule=rule,
-    )
-
-    options = create_answer_options(
-        correct_answer=correct_answer,
-        distractors=distractors,
-    )
-
-    return {
-        "category": "figure_sequence",
-        "difficulty": difficulty,
-        "sequence": sequence,
-        "correct_answer": correct_answer,
-        "options": options,
-        "rule_signature": rule.signature(),
-    }
-
-
-# ============================================================
-# QUESTION VALIDATION
-# ============================================================
-
-def validate_figure_question(
-    question: dict,
-) -> tuple[bool, list[str]]:
-
-    errors = []
-
-    # Basic fields
-
-    if question.get(
-        "category"
-    ) != "figure_sequence":
-
-        errors.append(
-            "Invalid category."
-        )
-
-    if question.get(
-        "difficulty"
-    ) not in (
-        "easy",
-        "medium",
-        "hard",
-    ):
-
-        errors.append(
-            "Invalid difficulty."
-        )
-
-    # Sequence
-
-    sequence = question.get(
-        "sequence",
-        [],
-    )
-
-    if len(sequence) < 3:
-
-        errors.append(
-            "Sequence must contain at least 3 figures."
-        )
-
-    # Rule
-
-    if not question.get(
-        "rule_signature"
-    ):
-
-        errors.append(
-            "Missing rule signature."
-        )
-
-    # Correct answer
-
-    correct = question.get(
-        "correct_answer"
-    )
-
-    if not isinstance(
-        correct,
-        Figure,
-    ):
-
-        errors.append(
-            "Correct answer is not a Figure object."
-        )
-
-    # Options
-
-    options = question.get(
-        "options",
-        [],
-    )
-
-    if len(options) != 4:
-
-        errors.append(
-            "Exactly 4 answer options are required."
-        )
-
-    # Option uniqueness
-
-    if len(options) == 4:
-
-        signatures = [
-            option.signature()
-            for option in options
-            if isinstance(
-                option,
-                Figure,
-            )
-        ]
-
-        if len(signatures) != 4:
-
-            errors.append(
-                "Every option must be a Figure."
-            )
-
-        elif len(
-            set(signatures)
-        ) != 4:
-
-            errors.append(
-                "Answer options contain duplicates."
-            )
-
-    # Correct answer uniqueness
-
-    if isinstance(
-        correct,
-        Figure,
-    ):
-
-        correct_signature = (
-            correct.signature()
-        )
-
-        matching_options = [
-            option
-            for option in options
-            if (
-                isinstance(
-                    option,
-                    Figure,
-                )
-                and option.signature()
-                == correct_signature
-            )
-        ]
-
-        if len(
-            matching_options
-        ) != 1:
-
-            errors.append(
-                "Correct answer must appear exactly once."
-            )
-
-    return (
-        len(errors) == 0,
-        errors,
-    )
-
-
-# ============================================================
-# PATTERN SIGNATURES
+# PATTERN SIGNATURE
 # ============================================================
 
 def get_pattern_signature(
-    question: dict,
-) -> tuple:
+    sequence: List[Figure],
+    answer: Figure,
+) -> str:
 
-    rule_signature = question[
-        "rule_signature"
-    ]
-
-    sequence_signature = tuple(
-        figure.signature()
-        for figure in question[
-            "sequence"
-        ]
+    payload = (
+        tuple(
+            figure.signature()
+            for figure in sequence
+        ),
+        answer.signature(),
     )
 
-    return (
-        rule_signature,
-        sequence_signature,
-    )
+    raw = repr(payload).encode("utf-8")
 
-
-def is_unique_pattern(
-    question: dict,
-    existing_signatures: set,
-) -> bool:
-
-    signature = get_pattern_signature(
-        question
-    )
-
-    if signature in existing_signatures:
-        return False
-
-    return True
-
-
-def register_pattern(
-    question: dict,
-    existing_signatures: set,
-) -> None:
-
-    signature = get_pattern_signature(
-        question
-    )
-
-    existing_signatures.add(
-        signature
-    )
+    return hashlib.sha256(raw).hexdigest()
 
 
 def get_rule_family_signature(
-    question: dict,
-) -> tuple:
-
-    sequence = question[
-        "sequence"
-    ]
-
-    if len(sequence) < 2:
-        return ()
-
-    movement_pattern = []
-    rotation_pattern = []
-    colour_pattern = []
-    shape_pattern = []
-    size_pattern = []
-    orientation_pattern = []
-
-    for previous, current in zip(
-        sequence,
-        sequence[1:],
-    ):
-
-        movement_pattern.append(
-            (
-                current.x - previous.x,
-                current.y - previous.y,
-            )
-        )
-
-        rotation_pattern.append(
-            (
-                current.rotation
-                - previous.rotation
-            ) % 360
-        )
-
-        colour_pattern.append(
-            current.colour
-        )
-
-        shape_pattern.append(
-            current.shape
-        )
-
-        size_pattern.append(
-            current.size
-        )
-
-        orientation_pattern.append(
-            current.orientation
-        )
+    rule: SequenceRule,
+) -> Tuple:
 
     return (
-        tuple(movement_pattern),
-        tuple(rotation_pattern),
-        tuple(colour_pattern),
-        tuple(shape_pattern),
-        tuple(size_pattern),
-        tuple(orientation_pattern),
+        rule.movement,
+        rule.rotation_step,
+        bool(rule.colour_cycle),
+        rule.size_step,
+        bool(rule.orientation_cycle),
+        bool(rule.shape_cycle),
+        rule.boundary,
     )
+
+
+# ============================================================
+# PATTERN REGISTRIES
+# ============================================================
+
+REGISTERED_PATTERNS = set()
+
+REGISTERED_PATTERN_FAMILIES = set()
+
+
+def is_unique_pattern(
+    sequence: List[Figure],
+    answer: Figure,
+) -> bool:
+
+    signature = get_pattern_signature(
+        sequence,
+        answer,
+    )
+
+    return signature not in REGISTERED_PATTERNS
+
+
+def register_pattern(
+    sequence: List[Figure],
+    answer: Figure,
+) -> None:
+
+    signature = get_pattern_signature(
+        sequence,
+        answer,
+    )
+
+    REGISTERED_PATTERNS.add(signature)
 
 
 def is_similar_pattern(
-    question: dict,
-    existing_family_signatures: set,
+    rule: SequenceRule,
 ) -> bool:
 
-    signature = get_rule_family_signature(
-        question
+    family_signature = get_rule_family_signature(
+        rule
     )
 
-    return (
-        signature
-        in existing_family_signatures
-    )
+    return family_signature in REGISTERED_PATTERN_FAMILIES
 
 
 def register_pattern_family(
-    question: dict,
-    existing_family_signatures: set,
+    rule: SequenceRule,
 ) -> None:
 
-    signature = get_rule_family_signature(
-        question
-    )
-
-    existing_family_signatures.add(
-        signature
+    REGISTERED_PATTERN_FAMILIES.add(
+        get_rule_family_signature(rule)
     )
 
 
 # ============================================================
-# PATTERN COMPLEXITY
+# DIFFICULTY
 # ============================================================
 
 def calculate_pattern_complexity(
-    question: dict,
+    rule: SequenceRule,
 ) -> int:
 
-    sequence = question[
-        "sequence"
-    ]
+    complexity = 0
 
-    score = 0
+    if rule.movement is not None:
+        complexity += 1
 
-    if len(sequence) < 2:
-        return score
+    if rule.rotation_step is not None:
+        complexity += 1
 
-    # Position
+    if rule.colour_cycle:
+        complexity += 1
 
-    movement_changes = {
-        (
-            current.x - previous.x,
-            current.y - previous.y,
-        )
-        for previous, current in zip(
-            sequence,
-            sequence[1:],
-        )
-    }
+    if rule.size_step is not None:
+        complexity += 1
 
-    if movement_changes != {
-        (0, 0)
-    }:
+    if rule.orientation_cycle:
+        complexity += 1
 
-        score += 1
+    if rule.shape_cycle:
+        complexity += 1
 
-    # Rotation
+    if rule.boundary != "stop":
+        complexity += 1
 
-    rotations = {
-        (
-            current.rotation
-            - previous.rotation
-        ) % 360
-        for previous, current in zip(
-            sequence,
-            sequence[1:],
-        )
-    }
-
-    if rotations != {
-        0
-    }:
-
-        score += 1
-
-    # Colour
-
-    colours = {
-        figure.colour
-        for figure in sequence
-    }
-
-    if len(colours) > 1:
-        score += 1
-
-    # Shape
-
-    shapes = {
-        figure.shape
-        for figure in sequence
-    }
-
-    if len(shapes) > 1:
-        score += 1
-
-    # Size
-
-    sizes = {
-        figure.size
-        for figure in sequence
-    }
-
-    if len(sizes) > 1:
-        score += 1
-
-    # Orientation
-
-    orientations = {
-        figure.orientation
-        for figure in sequence
-    }
-
-    if len(orientations) > 1:
-        score += 1
-
-    return score
+    return complexity
 
 
 def validate_difficulty(
-    question: dict,
-) -> tuple[bool, str]:
-
-    difficulty = question[
-        "difficulty"
-    ]
+    rule: SequenceRule,
+    difficulty: str,
+) -> bool:
 
     complexity = calculate_pattern_complexity(
-        question
+        rule
     )
 
     if difficulty == "easy":
 
-        valid = (
-            complexity == 1
-        )
+        return complexity == 1
 
-    elif difficulty == "medium":
+    if difficulty == "medium":
 
-        valid = (
-            complexity in (2, 3)
-        )
+        return complexity in (2, 3)
 
-    elif difficulty == "hard":
+    if difficulty == "hard":
 
-        valid = (
-            complexity >= 4
-        )
+        return complexity >= 4
 
-    else:
-
-        return (
-            False,
-            "Invalid difficulty.",
-        )
-
-    if not valid:
-
-        return (
-            False,
-            f"Difficulty mismatch: complexity={complexity}",
-        )
-
-    return (
-        True,
-        "Difficulty valid.",
-    )
+    return False
 
 
 # ============================================================
-# PROGRESSIVE MOVEMENT
+# RULE HELPERS
 # ============================================================
 
 def progressive_move(
-    figure: Figure,
-    dx: int,
-    dy: int,
-    step_number: int,
-    grid_size: int = 5,
-) -> Figure:
+    start: int,
+    step: int,
+) -> Tuple[int, int]:
 
-    if step_number < 1:
-
-        raise ValueError(
-            "step_number must be at least 1."
-        )
-
-    move_x = (
-        dx * step_number
-    )
-
-    move_y = (
-        dy * step_number
-    )
-
-    new_x = (
-        figure.x + move_x
-    )
-
-    new_y = (
-        figure.y + move_y
-    )
-
-    if not 0 <= new_x < grid_size:
-
-        raise ValueError(
-            "Progressive movement leaves the grid."
-        )
-
-    if not 0 <= new_y < grid_size:
-
-        raise ValueError(
-            "Progressive movement leaves the grid."
-        )
-
-    return Figure(
-        shape=figure.shape,
-        x=new_x,
-        y=new_y,
-        rotation=figure.rotation,
-        size=figure.size,
-        colour=figure.colour,
-        orientation=figure.orientation,
+    return (
+        start + step,
+        0,
     )
 
 
 def alternating_move(
-    figure: Figure,
-    directions: tuple[
-        tuple[int, int],
-        ...
-    ],
-    step_number: int,
-    grid_size: int = 5,
-) -> Figure:
+    step: int,
+) -> Tuple[int, int]:
 
-    if not directions:
+    if step % 2 == 0:
+        return (1, 0)
 
-        raise ValueError(
-            "At least one direction is required."
-        )
-
-    direction = directions[
-        (step_number - 1)
-        % len(directions)
-    ]
-
-    dx, dy = direction
-
-    return move(
-        figure,
-        dx,
-        dy,
-        grid_size,
-    )
+    return (-1, 0)
 
 
 # ============================================================
@@ -1190,80 +747,31 @@ def alternating_move(
 
 @dataclass(frozen=True)
 class Cycle:
+    values: Tuple[Any, ...]
 
-    values: tuple
-
-    def __post_init__(self):
+    def get(
+        self,
+        index: int,
+    ) -> Any:
 
         if not self.values:
 
             raise ValueError(
-                "Cycle must contain at least one value."
-            )
-
-    def get(
-        self,
-        step_number: int,
-    ):
-
-        if step_number < 0:
-
-            raise ValueError(
-                "step_number cannot be negative."
+                "Cycle cannot be empty."
             )
 
         return self.values[
-            step_number
-            % len(self.values)
+            index % len(self.values)
         ]
-
-    def signature(self) -> tuple:
-
-        return self.values
 
 
 def apply_cycle(
-    figure: Figure,
+    value: Any,
     cycle: Cycle,
-    step_number: int,
-    property_name: str,
-) -> Figure:
+    index: int,
+) -> Any:
 
-    value = cycle.get(
-        step_number
-    )
-
-    if property_name == "colour":
-
-        return change_colour(
-            figure,
-            value,
-        )
-
-    if property_name == "shape":
-
-        return change_shape(
-            figure,
-            value,
-        )
-
-    if property_name == "size":
-
-        return change_size(
-            figure,
-            value,
-        )
-
-    if property_name == "orientation":
-
-        return change_orientation(
-            figure,
-            value,
-        )
-
-    raise ValueError(
-        f"Unsupported property: {property_name}"
-    )
+    return cycle.get(index)
 
 
 # ============================================================
@@ -1272,196 +780,105 @@ def apply_cycle(
 
 @dataclass(frozen=True)
 class RuleSet:
+    movement: Optional[Tuple[int, int]] = None
+    rotation_step: Optional[int] = None
+    colour_cycle: Optional[Tuple[str, ...]] = None
+    size_step: Optional[int] = None
+    orientation_cycle: Optional[Tuple[str, ...]] = None
+    shape_cycle: Optional[Tuple[str, ...]] = None
+    boundary: str = "stop"
 
-    movement: tuple[
-        int,
-        int,
-    ] = (0, 0)
-
-    rotation_step: int = 0
-
-    colour_cycle: Cycle | None = None
-    shape_cycle: Cycle | None = None
-    size_cycle: Cycle | None = None
-    orientation_cycle: Cycle | None = None
-
-    boundary_behavior: str = "stop"
-
-    def signature(self) -> tuple:
+    def signature(self) -> Tuple:
 
         return (
             self.movement,
             self.rotation_step,
-            (
-                self.colour_cycle.signature()
-                if self.colour_cycle
-                else None
-            ),
-            (
-                self.shape_cycle.signature()
-                if self.shape_cycle
-                else None
-            ),
-            (
-                self.size_cycle.signature()
-                if self.size_cycle
-                else None
-            ),
-            (
-                self.orientation_cycle.signature()
-                if self.orientation_cycle
-                else None
-            ),
-            self.boundary_behavior,
+            self.colour_cycle,
+            self.size_step,
+            self.orientation_cycle,
+            self.shape_cycle,
+            self.boundary,
         )
 
 
 def apply_rule_set(
     figure: Figure,
     rules: RuleSet,
-    step_number: int,
-    grid_size: int = 5,
-) -> Figure:
+    step_index: int,
+    direction: Optional[Tuple[int, int]] = None,
+) -> Tuple[Figure, Optional[Tuple[int, int]]]:
 
-    current = figure
+    sequence_rule = SequenceRule(
+        movement=rules.movement,
+        rotation_step=rules.rotation_step,
+        colour_cycle=rules.colour_cycle,
+        size_step=rules.size_step,
+        orientation_cycle=rules.orientation_cycle,
+        shape_cycle=rules.shape_cycle,
+        boundary=rules.boundary,
+    )
 
-    # Movement
-
-    dx, dy = rules.movement
-
-    if dx != 0 or dy != 0:
-
-        if rules.boundary_behavior == "stop":
-
-            current = move(
-                current,
-                dx,
-                dy,
-                grid_size,
-            )
-
-        else:
-
-            current, _, _ = move_with_boundary(
-                current,
-                dx,
-                dy,
-                grid_size,
-                rules.boundary_behavior,
-            )
-
-    # Rotation
-
-    if rules.rotation_step != 0:
-
-        current = rotate(
-            current,
-            rules.rotation_step,
-        )
-
-    # Colour
-
-    if rules.colour_cycle:
-
-        current = apply_cycle(
-            current,
-            rules.colour_cycle,
-            step_number,
-            "colour",
-        )
-
-    # Shape
-
-    if rules.shape_cycle:
-
-        current = apply_cycle(
-            current,
-            rules.shape_cycle,
-            step_number,
-            "shape",
-        )
-
-    # Size
-
-    if rules.size_cycle:
-
-        current = apply_cycle(
-            current,
-            rules.size_cycle,
-            step_number,
-            "size",
-        )
-
-    # Orientation
-
-    if rules.orientation_cycle:
-
-        current = apply_cycle(
-            current,
-            rules.orientation_cycle,
-            step_number,
-            "orientation",
-        )
-
-    return current
+    return apply_rule(
+        figure,
+        sequence_rule,
+        step_index,
+        direction,
+    )
 
 
 def generate_rule_set_sequence(
     start_figure: Figure,
     rules: RuleSet,
-    length: int = 5,
-    grid_size: int = 5,
-) -> list[Figure]:
+    length: int = 4,
+) -> List[Figure]:
 
-    if length < 2:
+    sequence = [start_figure]
 
-        raise ValueError(
-            "Sequence length must be at least 2."
-        )
+    direction = rules.movement
 
-    sequence = [
-        start_figure
-    ]
+    for step in range(1, length):
 
-    current = start_figure
-
-    for step in range(
-        1,
-        length,
-    ):
-
-        current = apply_rule_set(
-            current,
+        next_figure, direction = apply_rule_set(
+            sequence[-1],
             rules,
             step,
-            grid_size,
+            direction,
         )
 
-        sequence.append(
-            current
-        )
+        sequence.append(next_figure)
 
     return sequence
 
 
 def get_next_figure_from_rule_set(
-    sequence: list[Figure],
+    sequence: List[Figure],
     rules: RuleSet,
-    grid_size: int = 5,
 ) -> Figure:
 
     if not sequence:
-
         raise ValueError(
             "Sequence cannot be empty."
         )
 
-    return apply_rule_set(
-        figure=sequence[-1],
-        rules=rules,
-        step_number=len(sequence),
-        grid_size=grid_size,
+    direction = rules.movement
+
+    for step in range(1, len(sequence)):
+
+        _, direction = apply_rule_set(
+            sequence[step - 1],
+            rules,
+            step,
+            direction,
+        )
+
+    next_figure, _ = apply_rule_set(
+        sequence[-1],
+        rules,
+        len(sequence),
+        direction,
     )
+
+    return next_figure
 
 
 # ============================================================
@@ -1469,8 +886,8 @@ def get_next_figure_from_rule_set(
 # ============================================================
 
 def prepare_sequence_for_display(
-    sequence: list[Figure],
-) -> list[dict]:
+    sequence: List[Figure],
+) -> List[Figure]:
 
     if len(sequence) < 2:
 
@@ -1478,22 +895,12 @@ def prepare_sequence_for_display(
             "Sequence must contain at least 2 figures."
         )
 
-    visible_figures = sequence[:-1]
-
-    return [
-        {
-            "position": index + 1,
-            "figure": figure,
-        }
-        for index, figure
-        in enumerate(
-            visible_figures
-        )
-    ]
+    # Last figure is hidden because it is the answer.
+    return sequence[:-1]
 
 
 # ============================================================
-# SVG RENDERING
+# SVG RENDERER
 # ============================================================
 
 def figure_to_svg(
@@ -1501,24 +908,9 @@ def figure_to_svg(
     width: int = 120,
     height: int = 120,
 ) -> str:
-    """
-    Convert a Figure into SVG.
 
-    The x/y coordinates are rendered visually
-    using a 5x5 grid.
-    """
-
-    grid_size = 5
-
-    cell_width = (
-        width / grid_size
-    )
-
-    cell_height = (
-        height / grid_size
-    )
-
-    # Calculate grid position
+    cell_width = width / GRID_SIZE
+    cell_height = height / GRID_SIZE
 
     cx = (
         figure.x * cell_width
@@ -1530,32 +922,22 @@ def figure_to_svg(
         + cell_height / 2
     )
 
-    # Calculate size
-
     base_size = (
-        min(
-            cell_width,
-            cell_height,
-        )
+        min(cell_width, cell_height)
         * 0.22
         * figure.size
     )
 
-    # Rotation
-
     transform = (
-        f"rotate("
-        f"{figure.rotation} "
-        f"{cx} "
-        f"{cy}"
-        f")"
+        f"rotate({figure.rotation} "
+        f"{cx} {cy})"
     )
 
-    # Circle
+    shape_svg = ""
 
     if figure.shape == "circle":
 
-        shape = (
+        shape_svg = (
             f'<circle '
             f'cx="{cx}" '
             f'cy="{cy}" '
@@ -1563,36 +945,39 @@ def figure_to_svg(
             f'fill="{figure.colour}" />'
         )
 
-    # Square
-
     elif figure.shape == "square":
 
-        shape = (
+        x = cx - base_size
+        y = cy - base_size
+
+        shape_svg = (
             f'<rect '
-            f'x="{cx - base_size}" '
-            f'y="{cy - base_size}" '
+            f'x="{x}" '
+            f'y="{y}" '
             f'width="{base_size * 2}" '
             f'height="{base_size * 2}" '
             f'fill="{figure.colour}" />'
         )
 
-    # Triangle
-
     elif figure.shape == "triangle":
 
-        points = (
-            f"{cx},{cy - base_size} "
-            f"{cx + base_size},{cy + base_size} "
+        p1 = (
+            f"{cx},{cy - base_size}"
+        )
+
+        p2 = (
             f"{cx - base_size},{cy + base_size}"
         )
 
-        shape = (
-            f'<polygon '
-            f'points="{points}" '
-            f'fill="{figure.colour}" />'
+        p3 = (
+            f"{cx + base_size},{cy + base_size}"
         )
 
-    # Diamond
+        shape_svg = (
+            f'<polygon '
+            f'points="{p1} {p2} {p3}" '
+            f'fill="{figure.colour}" />'
+        )
 
     elif figure.shape == "diamond":
 
@@ -1603,41 +988,40 @@ def figure_to_svg(
             f"{cx - base_size},{cy}"
         )
 
-        shape = (
+        shape_svg = (
             f'<polygon '
             f'points="{points}" '
             f'fill="{figure.colour}" />'
         )
 
-    # Hexagon
-
     elif figure.shape == "hexagon":
 
         points = []
 
+        import math
+
         for i in range(6):
 
-            angle = math.radians(
-                60 * i
+            angle = (
+                math.radians(60 * i)
+                - math.pi / 6
             )
 
-            x = (
+            px = (
                 cx
-                + base_size
-                * math.cos(angle)
+                + base_size * math.cos(angle)
             )
 
-            y = (
+            py = (
                 cy
-                + base_size
-                * math.sin(angle)
+                + base_size * math.sin(angle)
             )
 
             points.append(
-                f"{x:.2f},{y:.2f}"
+                f"{px},{py}"
             )
 
-        shape = (
+        shape_svg = (
             f'<polygon '
             f'points="{" ".join(points)}" '
             f'fill="{figure.colour}" />'
@@ -1649,66 +1033,339 @@ def figure_to_svg(
             f"Unsupported shape: {figure.shape}"
         )
 
-    return (
-        f'<svg '
-        f'xmlns="http://www.w3.org/2000/svg" '
-        f'width="{width}" '
-        f'height="{height}" '
-        f'viewBox="0 0 {width} {height}">'
-        f'<g transform="{transform}">'
-        f'{shape}'
-        f'</g>'
-        f'</svg>'
-    )
+    return f"""
+<svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="{width}"
+    height="{height}"
+    viewBox="0 0 {width} {height}"
+>
+    <rect
+        x="0"
+        y="0"
+        width="{width}"
+        height="{height}"
+        fill="white"
+    />
 
+    <g transform="{transform}">
+        {shape_svg}
+    </g>
+</svg>
+""".strip()
+
+
+# ============================================================
+# RENDER SEQUENCE
+# ============================================================
 
 def render_sequence(
-    sequence: list[Figure],
-) -> list[dict]:
+    sequence: List[Figure],
+) -> List[str]:
 
-    visible_figures = sequence[:-1]
+    visible_sequence = (
+        prepare_sequence_for_display(
+            sequence
+        )
+    )
 
     return [
-        {
-            "position": index + 1,
-            "svg": figure_to_svg(
-                figure
-            ),
-        }
-        for index, figure
-        in enumerate(
-            visible_figures
-        )
+        figure_to_svg(figure)
+        for figure in visible_sequence
     ]
 
 
 def render_answer_options(
-    options: list[Figure],
-) -> list[dict]:
+    options: List[Tuple[str, Figure]],
+) -> Dict[str, str]:
+
+    return {
+        label: figure_to_svg(figure)
+        for label, figure in options
+    }
+
+
+# ============================================================
+# QUESTION BUILDER
+# ============================================================
+
+def build_figure_question(
+    start_figure: Figure,
+    rule: SequenceRule,
+    difficulty: str,
+    sequence_length: int = 4,
+) -> Dict[str, Any]:
+
+    sequence = generate_sequence(
+        start_figure,
+        rule,
+        sequence_length + 1,
+    )
+
+    answer = sequence[-1]
+
+    distractors = create_distractors(
+        answer,
+        rule,
+        sequence,
+        count=3,
+    )
+
+    options, correct_label = create_answer_options(
+        answer,
+        distractors,
+    )
+
+    return {
+        "category": "figure_sequence",
+        "difficulty": difficulty,
+        "question_text": "Which figure comes next?",
+        "sequence": render_sequence(sequence),
+        "options": render_answer_options(options),
+        "correct_answer": correct_label,
+        "answer_figure": answer,
+        "sequence_figures": sequence[:-1],
+        "rule_signature": rule.signature(),
+    }
+
+
+# ============================================================
+# QUESTION VALIDATOR
+# ============================================================
+
+def validate_figure_question(
+    question: Dict[str, Any],
+) -> Tuple[bool, List[str]]:
+
+    errors = []
+
+    sequence = question.get(
+        "sequence_figures"
+    )
+
+    answer = question.get(
+        "answer_figure"
+    )
+
+    options = question.get(
+        "options"
+    )
+
+    correct_label = question.get(
+        "correct_answer"
+    )
+
+    rule_signature = question.get(
+        "rule_signature"
+    )
+
+    # --------------------------------------------------------
+    # Basic fields
+    # --------------------------------------------------------
+
+    if not sequence:
+
+        errors.append(
+            "Sequence is missing."
+        )
+
+    if answer is None:
+
+        errors.append(
+            "Correct answer figure is missing."
+        )
+
+    if not options:
+
+        errors.append(
+            "Answer options are missing."
+        )
+
+    if not correct_label:
+
+        errors.append(
+            "Correct answer label is missing."
+        )
+
+    if rule_signature is None:
+
+        errors.append(
+            "Rule signature is missing."
+        )
+
+    if errors:
+
+        return False, errors
+
+    # --------------------------------------------------------
+    # Sequence length
+    # --------------------------------------------------------
+
+    if len(sequence) < 3:
+
+        errors.append(
+            "Sequence must contain at least 3 visible figures."
+        )
+
+    # --------------------------------------------------------
+    # Figure validity
+    # --------------------------------------------------------
+
+    all_figures = list(sequence) + [answer]
+
+    for index, figure in enumerate(all_figures):
+
+        if not (
+            0 <= figure.x < GRID_SIZE
+        ):
+
+            errors.append(
+                f"Figure {index} has invalid x position."
+            )
+
+        if not (
+            0 <= figure.y < GRID_SIZE
+        ):
+
+            errors.append(
+                f"Figure {index} has invalid y position."
+            )
+
+        if figure.shape not in SHAPES:
+
+            errors.append(
+                f"Figure {index} has invalid shape."
+            )
+
+        if figure.colour not in COLOURS:
+
+            errors.append(
+                f"Figure {index} has invalid colour."
+            )
+
+        if figure.rotation not in ROTATIONS:
+
+            errors.append(
+                f"Figure {index} has invalid rotation."
+            )
+
+        if figure.orientation not in ORIENTATIONS:
+
+            errors.append(
+                f"Figure {index} has invalid orientation."
+            )
+
+        if figure.size not in (1, 2, 3):
+
+            errors.append(
+                f"Figure {index} has invalid size."
+            )
+
+    # --------------------------------------------------------
+    # No repeated visible figures
+    # --------------------------------------------------------
+
+    signatures = [
+        figure.signature()
+        for figure in sequence
+    ]
+
+    if len(signatures) != len(set(signatures)):
+
+        errors.append(
+            "Sequence contains repeated figures."
+        )
+
+    # --------------------------------------------------------
+    # Answer should not already appear
+    # --------------------------------------------------------
+
+    if answer.signature() in signatures:
+
+        errors.append(
+            "Correct answer already appears in the visible sequence."
+        )
+
+    # --------------------------------------------------------
+    # Options
+    # --------------------------------------------------------
 
     if len(options) != 4:
 
-        raise ValueError(
-            "Exactly 4 answer options are required."
+        errors.append(
+            "There must be exactly 4 answer options."
         )
 
-    labels = (
-        "A",
-        "B",
-        "C",
-        "D",
+    if correct_label not in options:
+
+        errors.append(
+            "Correct answer label does not exist in options."
+        )
+
+    # --------------------------------------------------------
+    # Option SVG validation
+    # --------------------------------------------------------
+
+    for label, svg in options.items():
+
+        if not isinstance(svg, str):
+
+            errors.append(
+                f"Option {label} is not an SVG string."
+            )
+
+        elif "<svg" not in svg:
+
+            errors.append(
+                f"Option {label} does not contain valid SVG."
+            )
+
+    # --------------------------------------------------------
+    # Option uniqueness
+    #
+    # SVG uniqueness catches visual duplicates.
+    # --------------------------------------------------------
+
+    svg_values = list(options.values())
+
+    if len(svg_values) != len(set(svg_values)):
+
+        errors.append(
+            "Two or more answer options are visually identical."
+        )
+
+    # --------------------------------------------------------
+    # Correct option must represent answer
+    # --------------------------------------------------------
+
+    expected_svg = figure_to_svg(
+        answer
     )
 
-    return [
-        {
-            "id": labels[index],
-            "svg": figure_to_svg(
-                figure
-            ),
-        }
-        for index, figure
-        in enumerate(options)
-    ]
+    if options.get(correct_label) != expected_svg:
+
+        errors.append(
+            "Correct answer option does not match the answer figure."
+        )
+
+    # --------------------------------------------------------
+    # Pattern signature
+    # --------------------------------------------------------
+
+    if not is_unique_pattern(
+        sequence,
+        answer,
+    ):
+
+        errors.append(
+            "Pattern already exists in registry."
+        )
+
+    # --------------------------------------------------------
+    # If there are no errors
+    # --------------------------------------------------------
+
+    return len(errors) == 0, errors
 
 
 # ============================================================
@@ -1718,92 +1375,458 @@ def render_answer_options(
 def build_complete_figure_question(
     start_figure: Figure,
     rules: RuleSet,
-    difficulty: str = "medium",
-    sequence_length: int = 5,
-) -> dict:
-
-    if difficulty not in (
-        "easy",
-        "medium",
-        "hard",
-    ):
-
-        raise ValueError(
-            "Difficulty must be easy, medium, or hard."
-        )
-
-    # Generate sequence
+    difficulty: str,
+    sequence_length: int = 4,
+) -> Dict[str, Any]:
 
     sequence = generate_rule_set_sequence(
-        start_figure=start_figure,
-        rules=rules,
-        length=sequence_length,
+        start_figure,
+        rules,
+        sequence_length + 1,
     )
 
-    # Correct answer
-
-    correct_answer = (
-        get_next_figure_from_rule_set(
-            sequence=sequence,
-            rules=rules,
-        )
+    answer = get_next_figure_from_rule_set(
+        sequence[:-1],
+        rules,
     )
 
-    # Distractor rule
-
-    distractor_rule = SequenceRule(
-        name="generated",
-        dx=rules.movement[0],
-        dy=rules.movement[1],
+    # Use the complete RuleSet for distractor generation.
+    sequence_rule = SequenceRule(
+        movement=rules.movement,
         rotation_step=rules.rotation_step,
-        boundary_behavior=rules.boundary_behavior,
+        colour_cycle=rules.colour_cycle,
+        size_step=rules.size_step,
+        orientation_cycle=rules.orientation_cycle,
+        shape_cycle=rules.shape_cycle,
+        boundary=rules.boundary,
     )
-
-    # Distractors
 
     distractors = create_distractors(
-        correct=correct_answer,
-        rule=distractor_rule,
+        answer,
+        sequence_rule,
+        sequence,
+        count=3,
     )
 
-    # Options
-
-    options = create_answer_options(
-        correct_answer=correct_answer,
-        distractors=distractors,
+    options, correct_label = create_answer_options(
+        answer,
+        distractors,
     )
 
-    # Render sequence
-
-    visible_sequence = render_sequence(
-        sequence
-    )
-
-    # Render options
-
-    rendered_options = render_answer_options(
-        options
-    )
-
-    return {
+    question = {
         "category": "figure_sequence",
         "difficulty": difficulty,
-        "question": "Which figure comes next?",
-        "sequence": visible_sequence,
-        "options": rendered_options,
-        "correct_answer": correct_answer.signature(),
+        "question_text": "Which figure comes next?",
+        "sequence": render_sequence(sequence),
+        "options": render_answer_options(options),
+        "correct_answer": correct_label,
+        "answer_figure": answer,
+        "sequence_figures": sequence[:-1],
         "rule_signature": rules.signature(),
+        "rule_family_signature": get_rule_family_signature(
+            sequence_rule
+        ),
     }
+
+    return question
 
 
 # ============================================================
-# TEST
+# VALIDATED GENERATION PIPELINE
+# ============================================================
+
+def generate_validated_question(
+    start_figure: Figure,
+    rules: RuleSet,
+    difficulty: str,
+    sequence_length: int = 4,
+    max_attempts: int = 20,
+) -> Dict[str, Any]:
+
+    last_errors: List[str] = []
+
+    # --------------------------------------------------------
+    # Difficulty validation BEFORE generation
+    # --------------------------------------------------------
+
+    sequence_rule = SequenceRule(
+        movement=rules.movement,
+        rotation_step=rules.rotation_step,
+        colour_cycle=rules.colour_cycle,
+        size_step=rules.size_step,
+        orientation_cycle=rules.orientation_cycle,
+        shape_cycle=rules.shape_cycle,
+        boundary=rules.boundary,
+    )
+
+    if not validate_difficulty(
+        sequence_rule,
+        difficulty,
+    ):
+
+        raise ValueError(
+            "Rule complexity does not match "
+            f"difficulty '{difficulty}'. "
+            f"Complexity = "
+            f"{calculate_pattern_complexity(sequence_rule)}"
+        )
+
+    # --------------------------------------------------------
+    # Generate → Validate → Retry
+    # --------------------------------------------------------
+
+    for attempt in range(
+        1,
+        max_attempts + 1,
+    ):
+
+        question = build_complete_figure_question(
+            start_figure=start_figure,
+            rules=rules,
+            difficulty=difficulty,
+            sequence_length=sequence_length,
+        )
+
+        valid, errors = validate_figure_question(
+            question
+        )
+
+        if valid:
+
+            register_pattern(
+                question["sequence_figures"],
+                question["answer_figure"],
+            )
+
+            register_pattern_family(
+                sequence_rule
+            )
+
+            question["validation_status"] = "verified"
+
+            question["validation_attempts"] = attempt
+
+            return question
+
+        last_errors = errors
+
+    # --------------------------------------------------------
+    # Failed after all attempts
+    # --------------------------------------------------------
+
+    raise RuntimeError(
+        "Could not generate a valid question "
+        f"after {max_attempts} attempts.\n"
+        f"Last validation errors: {last_errors}"
+    )
+
+
+# ============================================================
+# RANDOM RULE GENERATION
+# ============================================================
+
+def random_start_figure() -> Figure:
+
+    return Figure(
+        shape=random.choice(SHAPES),
+        x=random.randint(0, GRID_SIZE - 1),
+        y=random.randint(0, GRID_SIZE - 1),
+        rotation=random.choice(ROTATIONS),
+        size=random.randint(1, 2),
+        colour=random.choice(COLOURS),
+        orientation=random.choice(ORIENTATIONS),
+    )
+
+
+def random_easy_rules() -> RuleSet:
+
+    rule_type = random.choice([
+        "movement",
+        "rotation",
+        "colour",
+    ])
+
+    if rule_type == "movement":
+
+        return RuleSet(
+            movement=random.choice([
+                (1, 0),
+                (-1, 0),
+                (0, 1),
+                (0, -1),
+            ]),
+            boundary="stop",
+        )
+
+    if rule_type == "rotation":
+
+        return RuleSet(
+            rotation_step=random.choice([
+                90,
+                -90,
+                180,
+            ])
+        )
+
+    return RuleSet(
+        colour_cycle=random.choice([
+            ("black", "blue", "green"),
+            ("red", "blue", "red"),
+            ("green", "orange", "purple"),
+        ])
+    )
+
+
+def random_medium_rules() -> RuleSet:
+
+    rule = random.choice([
+        RuleSet(
+            movement=random.choice([
+                (1, 0),
+                (-1, 0),
+                (0, 1),
+                (0, -1),
+            ]),
+            rotation_step=random.choice([
+                90,
+                -90,
+            ]),
+            boundary="stop",
+        ),
+
+        RuleSet(
+            movement=random.choice([
+                (1, 0),
+                (-1, 0),
+            ]),
+            colour_cycle=random.choice([
+                ("black", "blue", "green"),
+                ("red", "orange", "purple"),
+            ]),
+            boundary="stop",
+        ),
+
+        RuleSet(
+            rotation_step=90,
+            colour_cycle=random.choice([
+                ("black", "blue", "green"),
+                ("red", "green", "blue"),
+            ]),
+        ),
+
+        RuleSet(
+            movement=(1, 0),
+            shape_cycle=(
+                "circle",
+                "square",
+                "triangle",
+            ),
+            boundary="stop",
+        ),
+    ])
+
+    return rule
+
+
+def random_hard_rules() -> RuleSet:
+
+    return random.choice([
+        RuleSet(
+            movement=(1, 0),
+            rotation_step=90,
+            colour_cycle=(
+                "black",
+                "blue",
+                "green",
+            ),
+            shape_cycle=(
+                "circle",
+                "triangle",
+                "diamond",
+            ),
+            boundary="stop",
+        ),
+
+        RuleSet(
+            movement=(1, 0),
+            rotation_step=90,
+            colour_cycle=(
+                "red",
+                "blue",
+                "green",
+            ),
+            size_step=1,
+            boundary="stop",
+        ),
+
+        RuleSet(
+            movement=(1, 0),
+            rotation_step=90,
+            colour_cycle=(
+                "black",
+                "purple",
+                "orange",
+            ),
+            orientation_cycle=(
+                "horizontal",
+                "vertical",
+            ),
+            shape_cycle=(
+                "circle",
+                "square",
+                "triangle",
+            ),
+            boundary="stop",
+        ),
+    ])
+
+
+# ============================================================
+# RANDOM VALIDATED QUESTION
+# ============================================================
+
+def generate_random_validated_question(
+    difficulty: str = "medium",
+    max_attempts: int = 50,
+) -> Dict[str, Any]:
+
+    for _ in range(max_attempts):
+
+        start = random_start_figure()
+
+        if difficulty == "easy":
+
+            rules = random_easy_rules()
+
+        elif difficulty == "medium":
+
+            rules = random_medium_rules()
+
+        elif difficulty == "hard":
+
+            rules = random_hard_rules()
+
+        else:
+
+            raise ValueError(
+                "Difficulty must be "
+                "'easy', 'medium', or 'hard'."
+            )
+
+        # ----------------------------------------------------
+        # Avoid starting too close to a boundary for movement
+        # based questions.
+        # ----------------------------------------------------
+
+        if rules.movement is not None:
+
+            dx, dy = rules.movement
+
+            if dx > 0:
+                start = Figure(
+                    **{
+                        **start.__dict__,
+                        "x": random.randint(
+                            0,
+                            GRID_SIZE - 2,
+                        ),
+                    }
+                )
+
+            elif dx < 0:
+                start = Figure(
+                    **{
+                        **start.__dict__,
+                        "x": random.randint(
+                            1,
+                            GRID_SIZE - 1,
+                        ),
+                    }
+                )
+
+            if dy > 0:
+                start = Figure(
+                    **{
+                        **start.__dict__,
+                        "y": random.randint(
+                            0,
+                            GRID_SIZE - 2,
+                        ),
+                    }
+                )
+
+            elif dy < 0:
+                start = Figure(
+                    **{
+                        **start.__dict__,
+                        "y": random.randint(
+                            1,
+                            GRID_SIZE - 1,
+                        ),
+                    }
+                )
+
+        try:
+
+            return generate_validated_question(
+                start_figure=start,
+                rules=rules,
+                difficulty=difficulty,
+                sequence_length=4,
+            )
+
+        except (
+            ValueError,
+            RuntimeError,
+        ):
+
+            continue
+
+    raise RuntimeError(
+        "Unable to generate a random validated "
+        f"{difficulty} question."
+    )
+
+
+# ============================================================
+# BATCH GENERATION TEST
+# ============================================================
+
+def generate_batch(
+    count: int,
+    difficulty: str,
+) -> List[Dict[str, Any]]:
+
+    questions = []
+
+    for index in range(count):
+
+        question = generate_random_validated_question(
+            difficulty=difficulty
+        )
+
+        questions.append(question)
+
+        print(
+            f"[{index + 1}/{count}] "
+            f"{difficulty.upper()} question verified"
+        )
+
+    return questions
+
+
+# ============================================================
+# MAIN TEST
 # ============================================================
 
 if __name__ == "__main__":
 
+    print("=" * 60)
+    print("dMAT FIGURE SEQUENCE GENERATOR")
+    print("=" * 60)
+
     # --------------------------------------------------------
-    # Starting figure
+    # Basic deterministic test
     # --------------------------------------------------------
 
     start = Figure(
@@ -1816,182 +1839,115 @@ if __name__ == "__main__":
         orientation="horizontal",
     )
 
-    # --------------------------------------------------------
-    # Rules
-    # --------------------------------------------------------
-
     rules = RuleSet(
         movement=(1, 0),
         rotation_step=90,
-        colour_cycle=Cycle(
-            (
-                "black",
-                "blue",
-                "green",
-            )
+        colour_cycle=(
+            "black",
+            "blue",
+            "green",
         ),
+        boundary="stop",
     )
 
-    # --------------------------------------------------------
-    # Generate question
-    # --------------------------------------------------------
-
-    question = build_complete_figure_question(
+    question = generate_validated_question(
         start_figure=start,
         rules=rules,
         difficulty="medium",
         sequence_length=4,
     )
 
-    # --------------------------------------------------------
-    # Basic output
-    # --------------------------------------------------------
+    print("\nCategory:")
+    print(question["category"])
 
-    print(
-        "Category:",
-        question["category"],
-    )
+    print("\nDifficulty:")
+    print(question["difficulty"])
 
-    print(
-        "Difficulty:",
-        question["difficulty"],
-    )
-
-    print(
-        "Question:",
-        question["question"],
-    )
+    print("\nQuestion:")
+    print(question["question_text"])
 
     print("\nSequence:")
-
-    for item in question["sequence"]:
+    for index, svg in enumerate(
+        question["sequence"],
+        start=1,
+    ):
 
         print(
-            item["position"],
-            item["svg"],
+            f"{index}. {svg}"
         )
 
     print("\nOptions:")
 
-    for option in question["options"]:
+    for label, svg in question[
+        "options"
+    ].items():
 
         print(
-            option["id"],
-            option["svg"],
+            f"{label}. {svg}"
         )
 
     print("\nCorrect Answer:")
-
     print(
         question["correct_answer"]
     )
 
-    print("\nRule Signature:")
+    print("\nAnswer Figure:")
+    print(
+        question["answer_figure"].signature()
+    )
 
+    print("\nRule Signature:")
     print(
         question["rule_signature"]
     )
 
+    print("\nValidation Status:")
+    print(
+        question["validation_status"]
+    )
+
+    print("\nValidation Attempts:")
+    print(
+        question["validation_attempts"]
+    )
+
     # --------------------------------------------------------
-    # Validator test
+    # Random batch test
     # --------------------------------------------------------
 
-    validation_question = {
-        "category": question["category"],
-        "difficulty": question["difficulty"],
-        "sequence": [
-            Figure(
-                shape="triangle",
-                x=0,
-                y=2,
-                rotation=0,
-                size=1,
-                colour="black",
-                orientation="horizontal",
-            ),
-            Figure(
-                shape="triangle",
-                x=1,
-                y=2,
-                rotation=90,
-                size=1,
-                colour="blue",
-                orientation="horizontal",
-            ),
-            Figure(
-                shape="triangle",
-                x=2,
-                y=2,
-                rotation=180,
-                size=1,
-                colour="green",
-                orientation="horizontal",
-            ),
-        ],
-        "correct_answer": Figure(
-            shape="triangle",
-            x=4,
-            y=2,
-            rotation=0,
-            size=1,
-            colour="blue",
-            orientation="horizontal",
-        ),
-        "options": [
-            Figure(
-                shape="triangle",
-                x=4,
-                y=2,
-                rotation=0,
-                size=1,
-                colour="blue",
-                orientation="horizontal",
-            ),
-            Figure(
-                shape="triangle",
-                x=4,
-                y=2,
-                rotation=270,
-                size=1,
-                colour="blue",
-                orientation="horizontal",
-            ),
-            Figure(
-                shape="triangle",
-                x=3,
-                y=2,
-                rotation=0,
-                size=1,
-                colour="blue",
-                orientation="horizontal",
-            ),
-            Figure(
-                shape="circle",
-                x=4,
-                y=2,
-                rotation=0,
-                size=1,
-                colour="blue",
-                orientation="horizontal",
-            ),
-        ],
-        "rule_signature": question[
-            "rule_signature"
-        ],
-    }
+    print("\n" + "=" * 60)
+    print("RANDOM BATCH TEST")
+    print("=" * 60)
 
-    is_valid, errors = (
-        validate_figure_question(
-            validation_question
+    for difficulty in (
+        "easy",
+        "medium",
+        "hard",
+    ):
+
+        print(
+            f"\nGenerating 5 "
+            f"{difficulty.upper()} questions..."
         )
-    )
 
-    print("\nValidation:")
-    print(
-        "Valid:",
-        is_valid,
-    )
-    print(
-        "Errors:",
-        errors,
-    )
+        try:
+
+            batch = generate_batch(
+                count=5,
+                difficulty=difficulty,
+            )
+
+            print(
+                f"SUCCESS: "
+                f"{len(batch)} verified questions."
+            )
+
+        except Exception as error:
+
+            print(
+                f"FAILED: {error}"
+            )
+
+    print("\n" + "=" * 60)
+    print("TEST COMPLETE")
+    print("=" * 60)
