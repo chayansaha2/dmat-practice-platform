@@ -1,5 +1,6 @@
 
 from app.api.dashboard import router as dashboard_router
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.api.questions import router as questions_router
@@ -12,11 +13,18 @@ app = FastAPI(
     description="Backend API for the dMAT Practice Platform",
     version="1.0.0",
 )
+cors_origins = [
+    origin.strip()
+    for origin in os.getenv(
+        "CORS_ORIGINS",
+        "https://miniature-bassoon-97vgjqvj7jg73rp-3000.app.github.dev",
+    ).split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "https://miniature-bassoon-97vgjqvj7jg73rp-3000.app.github.dev",
-    ],
+    allow_origins=cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
