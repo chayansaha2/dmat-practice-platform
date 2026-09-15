@@ -1,0 +1,688 @@
+/* eslint-disable react-hooks/set-state-in-effect, react-hooks/exhaustive-deps */
+"use client";
+
+
+
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabase";
+import { apiRequest } from "@/lib/api";
+
+const SECTION_ORDER = [
+  "figure_sequence",
+  "mathematical_equation",
+  "latin_square",
+];
+
+const SECTION_NAMES = {
+  figure_sequence: "Figure Sequences",
+  mathematical_equation: "Mathematical Equations",
+  latin_square: "Latin Squares",
+};
+
+const DIFFICULTY_ORDER = ["easy", "medium", "hard"];
+
+function formatTime(seconds) {
+  const total = Math.max(0, Number(seconds) || 0);
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const secs = total % 60;
+
+  if (hours > 0) {
+    return `${hours}h ${String(minutes).padStart(2, "0")}m`;
+  }
+
+  return `${minutes}:${String(secs).padStart(2, "0")}`;
+}
+
+function formatDate(value) {
+  if (!value) return "—";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "—";
+  }
+
+  return date.toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function scoreLabel(value) {
+  return `${Number(value || 0).toFixed(2)}%`;
+}
+
+function ScoreBar({ value }) {
+  const percentage = Math.min(
+    100,
+    Math.max(0, Number(value) || 0)
+  );
+
+  return (
+    <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-800">
+      <div
+        className="h-full rounded-full bg-blue-500 transition-all duration-500"
+        style={{ width: `${percentage}%` }}
+      />
+    </div>
+  );
+}
+
+function StatCard({ label, value, detail }) {
+  return (
+    <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
+      <p className="text-sm text-slate-400">{label}</p>
+      <p className="mt-2 text-3xl font-bold text-white">{value}</p>
+      {detail && (
+        <p className="mt-1 text-xs text-slate-500">
+          {detail}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function AccuracyChart({ history }) {
+  if (!history?.length) {
+    return (
+      <div className="flex h-64 items-center justify-center rounded-xl border border-dashed border-slate-700">
+        <p className="text-sm text-slate-500">
+          Complete a mock to start your accuracy history.
+        </p>
+      </div>
+    );
+  }
+
+  const width = 760;
+  const height = 260;
+  const paddingX = 45;
+  const paddingY = 30;
+
+  const points = history.map((item, index) => {
+    const x =
+      history.length === 1
+        ? width / 2
+        : paddingX +
+          (index / (history.length - 1)) *
+            (width - paddingX * 2);
+
+    const score = Math.min(
+      100,
+      Math.max(0, Number(item.score) || 0)
+    );
+
+    const y =
+      height -
+      paddingY -
+      (score / 100) * (height - paddingY * 2);
+
+    return {
+      x,
+      y,
+      score,
+      date: item.date,
+    };
+  });
+
+  const path = points
+    .map((point, index) => {
+      return `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`;
+    })
+    .join(" ");
+
+  return (
+    <div className="overflow-x-auto">
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        className="h-64 min-w-[680px] w-full"
+        role="img"
+        aria-label="Accuracy over time"
+      >
+        {[0, 25, 50, 75, 100].map((value) => {
+          const y =
+            height -
+            paddingY -
+            (value / 100) *
+              (height - paddingY * 2);
+
+          return (
+            <g key={value}>
+              <line
+                x1={paddingX}
+                x2={width - paddingX}
+                y1={y}
+                y2={y}
+                stroke="currentColor"
+                className="text-slate-800"
+              />
+              <text
+                x="8"
+                y={y + 4}
+                className="fill-slate-500 text-[11px]"
+              >
+                {value}%
+              </text>
+            </g>
+          );
+        })}
+
+        <path
+          d={path}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="text-blue-500"
+        />
+
+        {points.map((point, index) => (
+          <g key={`${point.date}-${index}`}>
+            <circle
+              cx={point.x}
+              cy={point.y}
+              r="5"
+              className="fill-blue-500"
+            />
+
+            <title>
+              {formatDate(point.date)}:{" "}
+              {scoreLabel(point.score)}
+            </title>
+          </g>
+        ))}
+      </svg>
+    </div>
+  );
+}
+
+export default function DashboardPage() {
+  const router = useRouter();
+
+  const [user, setUser] = useState(null);
+  const [dashboard, setDashboard] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState("");
+
+  async function loadDashboard(isRefresh = false) {
+    if (isRefresh) {
+      setRefreshing(true);
+    } else {
+      setLoading(true);
+    }
+
+    setError("");
+
+    try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      if (!session?.user) {
+        router.replace("/login");
+        return;
+      }
+
+      setUser(session.user);
+
+      const data = await apiRequest(
+        "/api/dashboard/summary"
+      );
+
+      setDashboard(data);
+    } catch (err) {
+      console.error("Dashboard load failed:", err);
+
+      setError(
+        err?.message ||
+          "Unable to load your dashboard."
+      );
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }
+
+  useEffect(() => {
+    loadDashboard();
+  }, []);
+
+  async function logout() {
+    await supabase.auth.signOut();
+    router.replace("/login");
+  }
+
+  const summary = dashboard?.summary;
+
+  const totalAnswered = useMemo(() => {
+    if (!summary) return 0;
+
+    return (
+      Number(summary.total_correct || 0) +
+      Number(summary.total_incorrect || 0)
+    );
+  }, [summary]);
+
+  if (loading) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-slate-950">
+        <div className="text-center">
+          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-slate-700 border-t-blue-500" />
+          <p className="mt-4 text-sm text-slate-400">
+            Loading your dashboard...
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="min-h-screen bg-slate-950 text-white">
+      <header className="border-b border-slate-800 bg-slate-950/95">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5">
+          <div>
+            <div className="text-2xl font-bold">
+              <span className="text-blue-500">dMAT</span>{" "}
+              Dashboard
+            </div>
+
+            <p className="mt-1 text-sm text-slate-400">
+              Welcome back,{" "}
+              <span className="text-slate-300">
+                {user?.user_metadata?.name ||
+                  user?.email ||
+                  "Student"}
+              </span>
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => loadDashboard(true)}
+              disabled={refreshing}
+              className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-900 disabled:opacity-50"
+            >
+              {refreshing ? "Refreshing..." : "Refresh"}
+            </button>
+
+            <button
+              onClick={logout}
+              className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-900"
+            >
+              Logout
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-7xl px-5 py-8">
+        {error && (
+          <div className="mb-6 rounded-xl border border-red-900 bg-red-950/40 p-4 text-red-300">
+            <p className="font-semibold">
+              Unable to load dashboard
+            </p>
+            <p className="mt-1 text-sm">
+              {error}
+            </p>
+
+            <button
+              onClick={() => loadDashboard()}
+              className="mt-3 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-500"
+            >
+              Try Again
+            </button>
+          </div>
+        )}
+
+        {!dashboard && !error && (
+          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-8 text-center">
+            <p className="text-slate-400">
+              No dashboard data available yet.
+            </p>
+          </div>
+        )}
+
+        {dashboard && (
+          <>
+            {/* Quick actions */}
+            <section className="mb-8 grid gap-4 sm:grid-cols-2">
+              <button
+                onClick={() => router.push("/mock/core")}
+                className="rounded-2xl bg-blue-600 p-5 text-left transition hover:bg-blue-500"
+              >
+                <p className="text-lg font-bold">
+                  Take Core Mock
+                </p>
+                <p className="mt-1 text-sm text-blue-100">
+                  Practice all three cognitive sections.
+                </p>
+              </button>
+
+              <button
+                onClick={() => router.push("/practice")}
+                className="rounded-2xl border border-slate-700 bg-slate-900 p-5 text-left transition hover:border-slate-600 hover:bg-slate-800"
+              >
+                <p className="text-lg font-bold">
+                  Practice Questions
+                </p>
+                <p className="mt-1 text-sm text-slate-400">
+                  Work on individual topics and difficulties.
+                </p>
+              </button>
+            </section>
+
+            {/* Summary */}
+            <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <StatCard
+                label="Mock Attempts"
+                value={summary.total_attempts}
+                detail={`${summary.total_questions} questions attempted`}
+              />
+
+              <StatCard
+                label="Average Accuracy"
+                value={scoreLabel(
+                  summary.average_accuracy
+                )}
+                detail={`${totalAnswered} questions answered`}
+              />
+
+              <StatCard
+                label="Best Score"
+                value={scoreLabel(summary.best_score)}
+                detail="Highest mock score"
+              />
+
+              <StatCard
+                label="Latest Score"
+                value={scoreLabel(summary.latest_score)}
+                detail="Most recent mock"
+              />
+            </section>
+
+            {/* Overall question stats */}
+            <section className="mt-8 rounded-2xl border border-slate-800 bg-slate-900 p-6">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <h2 className="text-xl font-bold">
+                    Overall Progress
+                  </h2>
+                  <p className="mt-1 text-sm text-slate-400">
+                    Your cumulative Core Mock performance.
+                  </p>
+                </div>
+
+                <div className="text-sm text-slate-500">
+                  Total time:{" "}
+                  <span className="text-slate-300">
+                    {formatTime(
+                      summary.total_time_seconds
+                    )}
+                  </span>
+                </div>
+              </div>
+
+              <div className="mt-6 grid gap-4 sm:grid-cols-3">
+                <div className="rounded-xl bg-emerald-950/30 p-4">
+                  <p className="text-sm text-emerald-400">
+                    Correct
+                  </p>
+                  <p className="mt-1 text-2xl font-bold text-emerald-300">
+                    {summary.total_correct}
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-red-950/30 p-4">
+                  <p className="text-sm text-red-400">
+                    Incorrect
+                  </p>
+                  <p className="mt-1 text-2xl font-bold text-red-300">
+                    {summary.total_incorrect}
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-amber-950/30 p-4">
+                  <p className="text-sm text-amber-400">
+                    Unanswered
+                  </p>
+                  <p className="mt-1 text-2xl font-bold text-amber-300">
+                    {summary.total_unanswered}
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            {/* Section performance */}
+            <section className="mt-8">
+              <div className="mb-4">
+                <h2 className="text-xl font-bold">
+                  Section Performance
+                </h2>
+                <p className="mt-1 text-sm text-slate-400">
+                  See where you are strongest and where you
+                  need more practice.
+                </p>
+              </div>
+
+              <div className="grid gap-4 lg:grid-cols-3">
+                {SECTION_ORDER.map((key) => {
+                  const section =
+                    dashboard.section_stats?.[key];
+
+                  if (!section) return null;
+
+                  return (
+                    <div
+                      key={key}
+                      className="rounded-2xl border border-slate-800 bg-slate-900 p-5"
+                    >
+                      <div className="flex items-start justify-between gap-4">
+                        <div>
+                          <h3 className="font-semibold">
+                            {SECTION_NAMES[key]}
+                          </h3>
+
+                          <p className="mt-1 text-xs text-slate-500">
+                            {section.correct} correct ·{" "}
+                            {section.incorrect} incorrect ·{" "}
+                            {section.unanswered} unanswered
+                          </p>
+                        </div>
+
+                        <span className="text-2xl font-bold text-blue-400">
+                          {scoreLabel(section.accuracy)}
+                        </span>
+                      </div>
+
+                      <ScoreBar value={section.accuracy} />
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* Difficulty */}
+            <section className="mt-8 rounded-2xl border border-slate-800 bg-slate-900 p-6">
+              <div>
+                <h2 className="text-xl font-bold">
+                  Difficulty Performance
+                </h2>
+                <p className="mt-1 text-sm text-slate-400">
+                  Accuracy across Easy, Medium and Hard
+                  questions.
+                </p>
+              </div>
+
+              <div className="mt-6 space-y-5">
+                {DIFFICULTY_ORDER.map((key) => {
+                  const difficulty =
+                    dashboard.difficulty_stats?.[key];
+
+                  if (!difficulty) return null;
+
+                  return (
+                    <div key={key}>
+                      <div className="flex items-center justify-between">
+                        <span className="font-medium capitalize text-slate-200">
+                          {key}
+                        </span>
+
+                        <span className="text-sm font-semibold text-blue-400">
+                          {scoreLabel(
+                            difficulty.accuracy
+                          )}
+                        </span>
+                      </div>
+
+                      <ScoreBar
+                        value={difficulty.accuracy}
+                      />
+
+                      <p className="mt-1 text-xs text-slate-500">
+                        {difficulty.correct} correct out of{" "}
+                        {difficulty.total}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* Accuracy history */}
+            <section className="mt-8 rounded-2xl border border-slate-800 bg-slate-900 p-6">
+              <div>
+                <h2 className="text-xl font-bold">
+                  Accuracy Over Time
+                </h2>
+                <p className="mt-1 text-sm text-slate-400">
+                  Track how your mock performance changes
+                  over time.
+                </p>
+              </div>
+
+              <div className="mt-5">
+                <AccuracyChart
+                  history={dashboard.accuracy_history}
+                />
+              </div>
+            </section>
+
+            {/* Recent attempts */}
+            <section className="mt-8 rounded-2xl border border-slate-800 bg-slate-900 p-6">
+              <div className="flex items-end justify-between gap-3">
+                <div>
+                  <h2 className="text-xl font-bold">
+                    Recent Attempts
+                  </h2>
+                  <p className="mt-1 text-sm text-slate-400">
+                    Your latest completed Core Mocks.
+                  </p>
+                </div>
+
+                <span className="text-xs text-slate-500">
+                  {dashboard.recent_attempts?.length || 0}{" "}
+                  shown
+                </span>
+              </div>
+
+              {dashboard.recent_attempts?.length ? (
+                <div className="mt-5 overflow-x-auto">
+                  <table className="w-full min-w-[680px] text-left text-sm">
+                    <thead>
+                      <tr className="border-b border-slate-800 text-slate-500">
+                        <th className="pb-3 pr-4 font-medium">
+                          Date
+                        </th>
+                        <th className="pb-3 pr-4 font-medium">
+                          Score
+                        </th>
+                        <th className="pb-3 pr-4 font-medium">
+                          Correct
+                        </th>
+                        <th className="pb-3 pr-4 font-medium">
+                          Incorrect
+                        </th>
+                        <th className="pb-3 pr-4 font-medium">
+                          Unanswered
+                        </th>
+                        <th className="pb-3 font-medium">
+                          Time
+                        </th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      {dashboard.recent_attempts.map(
+                        (attempt) => (
+                          <tr
+                            key={attempt.id}
+                            className="border-b border-slate-800/70 last:border-0"
+                          >
+                            <td className="py-4 pr-4 text-slate-300">
+                              {formatDate(
+                                attempt.created_at
+                              )}
+                            </td>
+
+                            <td className="py-4 pr-4 font-bold text-blue-400">
+                              {scoreLabel(attempt.score)}
+                            </td>
+
+                            <td className="py-4 pr-4 text-emerald-400">
+                              {attempt.correct_answers}
+                            </td>
+
+                            <td className="py-4 pr-4 text-red-400">
+                              {attempt.incorrect_answers}
+                            </td>
+
+                            <td className="py-4 pr-4 text-amber-400">
+                              {attempt.unanswered_answers}
+                            </td>
+
+                            <td className="py-4 text-slate-400">
+                              {formatTime(
+                                attempt.total_time_seconds
+                              )}
+                            </td>
+                          </tr>
+                        )
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div className="mt-5 rounded-xl border border-dashed border-slate-700 p-8 text-center">
+                  <p className="text-slate-400">
+                    No mock attempts yet.
+                  </p>
+                </div>
+              )}
+            </section>
+
+            {/* Footer actions */}
+            <section className="mt-8 flex flex-wrap justify-center gap-3 pb-8">
+              <button
+                onClick={() => router.push("/mock/core")}
+                className="rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-500"
+              >
+                Take Another Core Mock
+              </button>
+
+              <button
+                onClick={() => router.push("/practice")}
+                className="rounded-xl border border-slate-700 px-6 py-3 font-semibold text-slate-200 transition hover:bg-slate-900"
+              >
+                Go to Practice
+              </button>
+            </section>
+          </>
+        )}
+      </div>
+    </main>
+  );
+}

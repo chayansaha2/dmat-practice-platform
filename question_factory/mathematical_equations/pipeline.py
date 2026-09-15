@@ -1,128 +1,169 @@
-from equation_generator import generate_question
-from equation_validator import validate_question
-from difficulty_validator import validate_difficulty
-from uniqueness import fingerprint
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from collections import Counter
+
+from .bank_generator import build_question
 
 
-def generate_options(question):
-    variables = question["variables"]
-    solution = question["solution"]
+OUTPUT_FILE = Path(
+    "question_factory/mathematical_equations/data/"
+    "mathematical_equation_production_5000.jsonl"
+)
 
-    v1, v2 = variables
+TOTAL_QUESTIONS = 5000
 
-    correct = (
-        solution[v1],
-        solution[v2]
+DIFFICULTY_TARGETS = {
+    "easy": 1700,
+    "medium": 1700,
+    "hard": 1600,
+}
+
+
+def generate_bank(
+    total: int = TOTAL_QUESTIONS,
+    output_file: Path = OUTPUT_FILE,
+):
+    output_file.parent.mkdir(
+        parents=True,
+        exist_ok=True
     )
 
-    candidates = {correct}
+    generated = []
+    fingerprints = set()
 
-    offsets = [
-        (-1, 0), (1, 0),
-        (0, -1), (0, 1),
-        (-1, 1), (1, -1),
-        (2, 0), (0, 2)
-    ]
+    difficulty_counts = Counter()
+    variable_counts = Counter()
 
-    for dx, dy in offsets:
-        pair = (
-            solution[v1] + dx,
-            solution[v2] + dy
-        )
+    seed = 100000
 
-        if 1 <= pair[0] <= 20 and 1 <= pair[1] <= 20:
-            candidates.add(pair)
+    for difficulty, target in DIFFICULTY_TARGETS.items():
 
-        if len(candidates) >= 4:
+        if len(generated) >= total:
             break
 
-    # Deterministic fallback
-    for x in range(1, 21):
-        for y in range(1, 21):
-            candidates.add((x, y))
-
-            if len(candidates) >= 4:
-                break
-
-        if len(candidates) >= 4:
-            break
-
-    candidates = sorted(candidates)[:4]
-
-    if correct not in candidates:
-        candidates[-1] = correct
-
-    labels = ["A", "B", "C", "D"]
-
-    return {
-        label: {
-            v1: pair[0],
-            v2: pair[1]
-        }
-        for label, pair in zip(labels, candidates)
-    }
-
-
-def find_correct_option(question):
-    solution = question["solution"]
-
-    for label, option in question["options"].items():
-        if option == solution:
-            return label
-
-    raise ValueError("Correct option missing")
-
-
-def build_explanation(question):
-    v1, v2 = question["variables"]
-
-    return (
-        f"Solving the system gives "
-        f"{v1} = {question['solution'][v1]} and "
-        f"{v2} = {question['solution'][v2]}."
-    )
-
-
-def build_question(difficulty, seed):
-    question = generate_question(
-        difficulty=difficulty,
-        seed=seed
-    )
-
-    valid, reason = validate_question(question)
-
-    if not valid:
-        return None, reason
-
-    difficulty_ok, calculated = validate_difficulty(question)
-
-    if not difficulty_ok:
-        return None, (
-            f"Difficulty mismatch: "
-            f"declared={difficulty}, "
-            f"calculated={calculated}"
+        target = min(
+            target,
+            total - len(generated)
         )
 
-    question["options"] = generate_options(question)
+        accepted = 0
+        attempts = 0
 
-    question["correct_answer"] = find_correct_option(
-        question
+        while accepted < target:
+
+            attempts += 1
+
+            # Safety against infinite generation loops
+            if attempts > target * 100:
+                raise RuntimeError(
+                    f"Could not generate enough "
+                    f"{difficulty} questions."
+                )
+
+            question, reason = build_question(
+                difficulty=difficulty,
+                seed=seed
+            )
+
+            seed += 1
+
+            if question is None:
+                continue
+
+            fp = question["fingerprint"]
+
+            # Global uniqueness
+            if fp in fingerprints:
+                continue
+
+            fingerprints.add(fp)
+
+            generated.append(question)
+
+            difficulty_counts[difficulty] += 1
+
+            variable_counts[
+                (
+                    difficulty,
+                    len(question["variables"])
+                )
+            ] += 1
+
+            accepted += 1
+
+            if accepted % 100 == 0:
+                print(
+                    f"{difficulty}: "
+                    f"{accepted}/{target}"
+                )
+
+    # Final count check
+    if len(generated) != total:
+        raise RuntimeError(
+            f"Expected {total}, "
+            f"generated {len(generated)}"
+        )
+
+    # Write JSONL
+    with output_file.open(
+        "w",
+        encoding="utf-8"
+    ) as f:
+
+        for question in generated:
+            f.write(
+                json.dumps(
+                    question,
+                    ensure_ascii=False,
+                    sort_keys=True
+                )
+                + "\n"
+            )
+
+    print()
+    print("=" * 70)
+    print("MATHEMATICAL EQUATION PRODUCTION BANK")
+    print("=" * 70)
+
+    print(f"Total questions: {len(generated)}")
+
+    print("\nDifficulty:")
+    for difficulty in [
+        "easy",
+        "medium",
+        "hard"
+    ]:
+        print(
+            f"  {difficulty}: "
+            f"{difficulty_counts[difficulty]}"
+        )
+
+    print("\nVariables:")
+
+    for key, count in sorted(
+        variable_counts.items()
+    ):
+        print(
+            f"  {key[0]} -> "
+            f"{key[1]} variables: "
+            f"{count}"
+        )
+
+    print(
+        f"\nUnique fingerprints: "
+        f"{len(fingerprints)}"
     )
 
-    question["question_text"] = (
-        "Solve the following system of equations. "
-        "Determine the value of each variable."
-    )
+    print(f"Output: {output_file}")
 
-    question["explanation"] = build_explanation(
-        question
-    )
+    print("=" * 70)
+    print("STATUS: PASS")
+    print("=" * 70)
 
-    question["fingerprint"] = fingerprint(
-        question
-    )
+    return generated
 
-    question["validation_status"] = "verified"
-    question["source_type"] = "original"
 
-    return question, "VALID"
+if __name__ == "__main__":
+    generate_bank()

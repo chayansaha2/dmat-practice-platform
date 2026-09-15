@@ -1,0 +1,19 @@
+{
+  "total": 5000,
+  "difficulty": {
+    "easy": 1700,
+    "medium": 1700,
+    "hard": 1600
+  },
+  "answer_distribution": {
+    "D": 1250,
+    "B": 1250,
+    "A": 1250,
+    "C": 1250
+  },
+  "unique_fingerprints": 5000,
+  "unique_structures": 5000,
+  "generation_errors": 0,
+  "errors": [],
+  "output": "figure_sequence_production_5000.jsonl"
+}

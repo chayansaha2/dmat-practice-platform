@@ -1,0 +1,44 @@
+{
+  "total": 500,
+  "difficulty": {
+    "easy": 170,
+    "medium": 170,
+    "hard": 160
+  },
+  "figure_counts": {
+    "2": 274,
+    "3": 160,
+    "4": 66
+  },
+  "answer_distribution": {
+    "B": 113,
+    "A": 119,
+    "D": 124,
+    "C": 144
+  },
+  "unique_fingerprints": 500,
+  "unique_structures": 500,
+  "colour_only_questions": 0,
+  "hard_complexity": {
+    "3": 94,
+    "4": 66
+  },
+  "hard_below_three": 0,
+  "rule_usage": {
+    "horizontal_bounce": 69,
+    "boundary_clockwise": 123,
+    "vertical_bounce": 66,
+    "boundary_counterclockwise": 70,
+    "diagonal_bounce": 141,
+    "horizontal_rotation": 161,
+    "direction_cycle": 152,
+    "vertical_rotation": 166,
+    "colour_cycle": 71,
+    "diagonal_x_plus_1": 88,
+    "rotation_x_plus_1": 105,
+    "boundary_x_plus_1": 80
+  },
+  "unique_rule_combinations": 214,
+  "errors": [],
+  "warnings": []
+}

@@ -1,31 +1,112 @@
 from __future__ import annotations
+
 import random
+from typing import List, Dict
 
-VARIABLE_SETS = [
-    ["A", "B"], ["X", "Y"], ["P", "Q"],
-    ["M", "N"], ["C", "D"]
-]
 
-def format_equation(a, b, c, v1, v2):
-    if a == 1:
-        left = v1
-    elif a == -1:
-        left = f"-{v1}"
-    else:
-        left = f"{a}{v1}"
+VARIABLE_SETS = {
+    2: [
+        ["A", "B"],
+        ["X", "Y"],
+        ["P", "Q"],
+        ["M", "N"],
+        ["C", "D"],
+    ],
+    3: [
+        ["A", "B", "C"],
+        ["X", "Y", "Z"],
+        ["P", "Q", "R"],
+        ["M", "N", "O"],
+    ],
+    4: [
+        ["A", "B", "C", "D"],
+        ["W", "X", "Y", "Z"],
+        ["P", "Q", "R", "S"],
+    ],
+}
 
-    if b > 0:
-        if b == 1:
-            left += f" + {v2}"
+
+def format_equation(coefficients: List[int], variables: List[str], result: int) -> str:
+    terms = []
+
+    for coefficient, variable in zip(coefficients, variables):
+        if coefficient == 0:
+            continue
+
+        magnitude = abs(coefficient)
+
+        if magnitude == 1:
+            term = variable
         else:
-            left += f" + {b}{v2}"
-    elif b < 0:
-        if b == -1:
-            left += f" - {v2}"
-        else:
-            left += f" - {abs(b)}{v2}"
+            term = f"{magnitude}{variable}"
 
-    return f"{left} = {c}"
+        if not terms:
+            if coefficient < 0:
+                term = f"-{term}"
+        else:
+            sign = "+" if coefficient > 0 else "-"
+            term = f" {sign} {term}"
+
+        terms.append(term)
+
+    if not terms:
+        raise ValueError("Equation cannot have all-zero coefficients.")
+
+    return f"{''.join(terms)} = {result}"
+
+
+def _variable_count(difficulty: str, rng: random.Random) -> int:
+    if difficulty == "easy":
+        return 2
+
+    if difficulty == "medium":
+        return rng.choice([2, 3])
+
+    return rng.choice([3, 4])
+
+
+def _coefficient_range(difficulty: str):
+    if difficulty == "easy":
+        return 1, 4
+
+    if difficulty == "medium":
+        return -6, 6
+
+    return -9, 9
+
+
+def _generate_independent_matrix(
+    variable_count: int,
+    difficulty: str,
+    rng: random.Random,
+):
+    from sympy import Matrix
+
+    low, high = _coefficient_range(difficulty)
+
+    for _ in range(500):
+        matrix = []
+
+        for _row in range(variable_count):
+            row = [
+                rng.randint(low, high)
+                for _ in range(variable_count)
+            ]
+
+            while all(value == 0 for value in row):
+                row = [
+                    rng.randint(low, high)
+                    for _ in range(variable_count)
+                ]
+
+            matrix.append(row)
+
+        candidate = Matrix(matrix)
+
+        if candidate.rank() == variable_count:
+            return matrix
+
+    raise RuntimeError("Unable to generate an independent coefficient matrix.")
 
 
 def generate_question(difficulty="easy", seed=None):
@@ -34,65 +115,50 @@ def generate_question(difficulty="easy", seed=None):
 
     rng = random.Random(seed)
 
-    v1, v2 = rng.choice(VARIABLE_SETS)
+    variable_count = _variable_count(difficulty, rng)
+    variables = rng.choice(VARIABLE_SETS[variable_count])
 
-    x = rng.randint(1, 20)
-    y = rng.randint(1, 20)
+    solution_values = {
+        variable: rng.randint(1, 20)
+        for variable in variables
+    }
 
-    if difficulty == "easy":
-        choices = [
-            (1, 1), (1, 2), (2, 1),
-            (1, 3), (3, 1)
-        ]
+    matrix = _generate_independent_matrix(
+        variable_count,
+        difficulty,
+        rng,
+    )
 
-        a1, b1 = rng.choice(choices)
+    equations = []
+    coefficients = []
 
-        while True:
-            a2, b2 = rng.choice(choices)
-            if a1 * b2 != a2 * b1:
-                break
+    values = [
+        solution_values[variable]
+        for variable in variables
+    ]
 
-    elif difficulty == "medium":
-        a1 = rng.randint(1, 8)
-        b1 = rng.randint(1, 8)
+    for row in matrix:
+        result = sum(
+            coefficient * value
+            for coefficient, value in zip(row, values)
+        )
 
-        while True:
-            a2 = rng.randint(1, 8)
-            b2 = rng.randint(1, 8)
-            if a1 * b2 != a2 * b1:
-                break
+        equations.append(
+            format_equation(
+                row,
+                variables,
+                result,
+            )
+        )
 
-    else:
-        a1 = rng.randint(-9, 9)
-        b1 = rng.randint(-9, 9)
-
-        while a1 == 0 and b1 == 0:
-            a1 = rng.randint(-9, 9)
-            b1 = rng.randint(-9, 9)
-
-        while True:
-            a2 = rng.randint(-9, 9)
-            b2 = rng.randint(-9, 9)
-
-            if (a2 != 0 or b2 != 0) and a1 * b2 != a2 * b1:
-                break
-
-    c1 = a1 * x + b1 * y
-    c2 = a2 * x + b2 * y
+        coefficients.append(
+            [*row, result]
+        )
 
     return {
-        "equations": [
-            format_equation(a1, b1, c1, v1, v2),
-            format_equation(a2, b2, c2, v1, v2)
-        ],
-        "variables": [v1, v2],
-        "solution": {
-            v1: x,
-            v2: y
-        },
-        "coefficients": [
-            [a1, b1, c1],
-            [a2, b2, c2]
-        ],
-        "difficulty": difficulty
+        "equations": equations,
+        "variables": variables,
+        "solution": solution_values,
+        "coefficients": coefficients,
+        "difficulty": difficulty,
     }

@@ -18,3 +18,46 @@ env/
 # OS files
 .DS_Store
 Thumbs.db
+# Local environment / secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Next.js
+frontend/.next/
+frontend/node_modules/
+
+# Generated QA / temporary backups
+question_factory/figure_sequences/dmat_style/figure_sequence_old_backup.jsonl
+question_factory/figure_sequences/progress.json
+
+# Generated datasets
+question_factory/**/data/*.jsonl
+
+# Secrets / environment
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Next.js
+frontend/.next/
+frontend/node_modules/
+
+# Generated backups / temporary files
+question_factory/figure_sequences/dmat_style/figure_sequence_old_backup.jsonl
+question_factory/figure_sequences/progress.json
+
+# Generated question-bank datasets
+question_factory/figure_sequences/dmat_style/*.jsonl
+question_factory/mathematical_equations/data/*.jsonl
+question_factory/figure_sequences/progress.json

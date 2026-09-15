@@ -1,0 +1,734 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta charset="UTF-8">
+
+<title>dMAT Figure Sequence Preview</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 40px;
+
+    font-family:
+        Inter,
+        Arial,
+        sans-serif;
+
+    background: #f3f4f6;
+    color: #111827;
+}
+
+header {
+    max-width: 1200px;
+    margin: auto auto 40px auto;
+}
+
+header h1 {
+    margin: 0 0 8px 0;
+    font-size: 32px;
+}
+
+header p {
+    color: #4b5563;
+}
+
+section {
+    max-width: 1200px;
+    margin: 0 auto 60px auto;
+
+    background: white;
+
+    padding: 35px;
+
+    border-radius: 18px;
+
+    box-shadow:
+        0 8px 30px rgba(0,0,0,.08);
+}
+
+.difficulty {
+    display: inline-block;
+
+    padding: 7px 14px;
+
+    border-radius: 999px;
+
+    background: #111827;
+    color: white;
+
+    font-weight: 700;
+    font-size: 13px;
+
+    letter-spacing: .08em;
+}
+
+h1 {
+    margin-top: 18px;
+}
+
+.instruction {
+    color: #4b5563;
+    font-size: 17px;
+}
+
+.sequence {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+
+    margin: 35px 0;
+
+    overflow-x: auto;
+}
+
+.matrix {
+    width: 130px;
+    min-width: 130px;
+    height: 130px;
+
+    border: 2px solid #d1d5db;
+
+    border-radius: 10px;
+
+    background: white;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.matrix svg {
+    width: 120px;
+    height: 120px;
+}
+
+.big-arrow {
+    font-size: 28px;
+    color: #6b7280;
+}
+
+.question-mark {
+    width: 130px;
+    min-width: 130px;
+    height: 130px;
+
+    border: 2px dashed #9ca3af;
+
+    border-radius: 10px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 50px;
+    color: #6b7280;
+}
+
+.info {
+    display: flex;
+    gap: 25px;
+
+    padding: 15px;
+
+    background: #f9fafb;
+
+    border-radius: 10px;
+
+    color: #374151;
+
+    margin-bottom: 20px;
+}
+
+.rules {
+    padding: 15px;
+
+    background: #f9fafb;
+
+    border-left: 4px solid #111827;
+
+    margin-bottom: 30px;
+
+    line-height: 1.8;
+}
+
+h2 {
+    margin-top: 30px;
+}
+
+.options {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 20px;
+}
+
+.option {
+    border: 2px solid #e5e7eb;
+
+    border-radius: 14px;
+
+    padding: 18px;
+
+    transition: .15s;
+}
+
+.option:hover {
+    border-color: #111827;
+}
+
+.option-title {
+    font-weight: 800;
+
+    margin-bottom: 15px;
+}
+
+.pair {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+}
+
+.pair .matrix {
+    width: 120px;
+    min-width: 120px;
+    height: 120px;
+}
+
+.pair .matrix svg {
+    width: 110px;
+    height: 110px;
+}
+
+.arrow {
+    color: #6b7280;
+    font-size: 22px;
+}
+
+@media(max-width: 800px) {
+
+    body {
+        padding: 15px;
+    }
+
+    section {
+        padding: 20px;
+    }
+
+    .options {
+        grid-template-columns: 1fr;
+    }
+
+    .sequence {
+        justify-content: flex-start;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>
+dMAT Figure Sequence — Pattern Preview
+</h1>
+
+<p>
+Original generated reasoning questions.
+This preview is for quality inspection before
+production-bank generation.
+</p>
+
+</header>
+
+
+        <section>
+
+            <div class="difficulty">
+                EASY
+            </div>
+
+            <h1>
+                Continue the figure sequence
+            </h1>
+
+            <p class="instruction">
+                Study the four matrices and determine
+                what the next two matrices should look like.
+            </p>
+
+            <div class="sequence">
+                
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><polygon points="36,27 45,44 27,44" fill="#111111"/><rect x="5" y="101" width="14" height="14" rx="1" fill="#111111"/></svg>
+    </div>
+    
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><polygon points="60,27 69,44 51,44" fill="#111111"/><rect x="29" y="101" width="14" height="14" rx="1" fill="#111111"/></svg>
+    </div>
+    
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><polygon points="84,27 93,44 75,44" fill="#111111"/><rect x="53" y="101" width="14" height="14" rx="1" fill="#111111"/></svg>
+    </div>
+    
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><polygon points="108,27 117,44 99,44" fill="#111111"/><rect x="77" y="101" width="14" height="14" rx="1" fill="#111111"/></svg>
+    </div>
+    
+
+                <div class="big-arrow">→</div>
+
+                <div class="question-mark">
+                    ?
+                </div>
+
+                <div class="big-arrow">→</div>
+
+                <div class="question-mark">
+                    ?
+                </div>
+            </div>
+
+            <div class="info">
+                <span>
+                    Figures: 2
+                </span>
+
+                <span>
+                    Answer choices: 6
+                </span>
+
+                <span>
+                    Correct: B
+                </span>
+            </div>
+
+            <div class="rules">
+                <strong>Generator rules used:</strong><br>
+                Figure 1: <strong>horizontal_bounce</strong><br>Figure 2: <strong>boundary_counterclockwise</strong>
+            </div>
+
+            <h2>
+                Choose the correct pair
+            </h2>
+
+            <div class="options">
+                
+            <div class="option">
+                <div class="option-title">
+                    Option A
+                </div>
+
+                <div class="pair">
+                    
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><polygon points="84,27 93,44 75,44" fill="#111111"/><rect x="101" y="101" width="14" height="14" rx="1" fill="#111111"/></svg>
+    </div>
+    
+                    <div class="arrow">→</div>
+                    
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><polygon points="60,51 69,68 51,68" fill="#111111"/><rect x="101" y="77" width="14" height="14" rx="1" fill="#111111"/></svg>
+    </div>
+    
+                </div>
+            </div>
+            
+            <div class="option">
+                <div class="option-title">
+                    Option B
+                </div>
+
+                <div class="pair">
+                    
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><polygon points="84,27 93,44 75,44" fill="#111111"/><rect x="101" y="101" width="14" height="14" rx="1" fill="#111111"/></svg>
+    </div>
+    
+                    <div class="arrow">→</div>
+                    
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><polygon points="60,27 69,44 51,44" fill="#111111"/><rect x="101" y="77" width="14" height="14" rx="1" fill="#111111"/></svg>
+    </div>
+    
+                </div>
+            </div>
+            
+            <div class="option">
+                <div class="option-title">
+                    Option C
+                </div>
+
+                <div class="pair">
+                    
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><polygon points="108,27 117,44 99,44" fill="#111111"/><rect x="101" y="101" width="14" height="14" rx="1" fill="#111111"/></svg>
+    </div>
+    
+                    <div class="arrow">→</div>
+                    
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><polygon points="60,27 69,44 51,44" fill="#111111"/><rect x="101" y="77" width="14" height="14" rx="1" fill="#111111"/></svg>
+    </div>
+    
+                </div>
+            </div>
+            
+            <div class="option">
+                <div class="option-title">
+                    Option D
+                </div>
+
+                <div class="pair">
+                    
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><polygon points="84,27 93,44 75,44" fill="#111111"/><g transform="rotate(90 108 108)"><rect x="101" y="101" width="14" height="14" rx="1" fill="#111111"/></g></svg>
+    </div>
+    
+                    <div class="arrow">→</div>
+                    
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><polygon points="60,27 69,44 51,44" fill="#111111"/><rect x="101" y="77" width="14" height="14" rx="1" fill="#111111"/></svg>
+    </div>
+    
+                </div>
+            </div>
+            
+            </div>
+
+        </section>
+        
+        <section>
+
+            <div class="difficulty">
+                MEDIUM
+            </div>
+
+            <h1>
+                Continue the figure sequence
+            </h1>
+
+            <p class="instruction">
+                Study the four matrices and determine
+                what the next two matrices should look like.
+            </p>
+
+            <div class="sequence">
+                
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><polygon points="36,27 45,44 27,44" fill="#111111"/><rect x="77" y="77" width="14" height="14" rx="1" fill="#111111"/></svg>
+    </div>
+    
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><g transform="rotate(270 36 60)"><polygon points="36,51 45,68 27,68" fill="#111111"/></g><rect x="101" y="53" width="14" height="14" rx="1" fill="#111111"/></svg>
+    </div>
+    
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><g transform="rotate(180 36 84)"><polygon points="36,75 45,92 27,92" fill="#111111"/></g><rect x="77" y="29" width="14" height="14" rx="1" fill="#111111"/></svg>
+    </div>
+    
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><g transform="rotate(90 36 108)"><polygon points="36,99 45,116 27,116" fill="#111111"/></g><rect x="53" y="5" width="14" height="14" rx="1" fill="#111111"/></svg>
+    </div>
+    
+
+                <div class="big-arrow">→</div>
+
+                <div class="question-mark">
+                    ?
+                </div>
+
+                <div class="big-arrow">→</div>
+
+                <div class="question-mark">
+                    ?
+                </div>
+            </div>
+
+            <div class="info">
+                <span>
+                    Figures: 2
+                </span>
+
+                <span>
+                    Answer choices: 6
+                </span>
+
+                <span>
+                    Correct: C
+                </span>
+            </div>
+
+            <div class="rules">
+                <strong>Generator rules used:</strong><br>
+                Figure 1: <strong>vertical_rotation</strong><br>Figure 2: <strong>diagonal_bounce</strong>
+            </div>
+
+            <h2>
+                Choose the correct pair
+            </h2>
+
+            <div class="options">
+                
+            <div class="option">
+                <div class="option-title">
+                    Option A
+                </div>
+
+                <div class="pair">
+                    
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><polygon points="36,75 45,92 27,92" fill="#111111"/><rect x="29" y="29" width="14" height="14" rx="1" fill="#111111"/></svg>
+    </div>
+    
+                    <div class="arrow">→</div>
+                    
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><g transform="rotate(270 36 60)"><polygon points="36,51 45,68 27,68" fill="#111111"/></g><circle cx="12" cy="60" r="7" fill="#111111"/></svg>
+    </div>
+    
+                </div>
+            </div>
+            
+            <div class="option">
+                <div class="option-title">
+                    Option B
+                </div>
+
+                <div class="pair">
+                    
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><polygon points="60,75 69,92 51,92" fill="#111111"/><rect x="29" y="29" width="14" height="14" rx="1" fill="#111111"/></svg>
+    </div>
+    
+                    <div class="arrow">→</div>
+                    
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><g transform="rotate(270 36 60)"><polygon points="36,51 45,68 27,68" fill="#111111"/></g><rect x="5" y="53" width="14" height="14" rx="1" fill="#111111"/></svg>
+    </div>
+    
+                </div>
+            </div>
+            
+            <div class="option">
+                <div class="option-title">
+                    Option C
+                </div>
+
+                <div class="pair">
+                    
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><polygon points="36,75 45,92 27,92" fill="#111111"/><rect x="29" y="29" width="14" height="14" rx="1" fill="#111111"/></svg>
+    </div>
+    
+                    <div class="arrow">→</div>
+                    
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><g transform="rotate(270 36 60)"><polygon points="36,51 45,68 27,68" fill="#111111"/></g><rect x="5" y="53" width="14" height="14" rx="1" fill="#111111"/></svg>
+    </div>
+    
+                </div>
+            </div>
+            
+            <div class="option">
+                <div class="option-title">
+                    Option D
+                </div>
+
+                <div class="pair">
+                    
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><g transform="rotate(90 36 84)"><polygon points="36,75 45,92 27,92" fill="#111111"/></g><rect x="29" y="29" width="14" height="14" rx="1" fill="#111111"/></svg>
+    </div>
+    
+                    <div class="arrow">→</div>
+                    
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><g transform="rotate(270 36 60)"><polygon points="36,51 45,68 27,68" fill="#111111"/></g><rect x="5" y="53" width="14" height="14" rx="1" fill="#111111"/></svg>
+    </div>
+    
+                </div>
+            </div>
+            
+            </div>
+
+        </section>
+        
+        <section>
+
+            <div class="difficulty">
+                HARD
+            </div>
+
+            <h1>
+                Continue the figure sequence
+            </h1>
+
+            <p class="instruction">
+                Study the four matrices and determine
+                what the next two matrices should look like.
+            </p>
+
+            <div class="sequence">
+                
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><polygon points="36,27 45,44 27,44" fill="#111111"/><rect x="77" y="77" width="14" height="14" rx="1" fill="#111111"/></svg>
+    </div>
+    
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><polygon points="60,27 69,44 51,44" fill="#111111"/><g transform="rotate(90 108 84)"><rect x="101" y="77" width="14" height="14" rx="1" fill="#111111"/></g></svg>
+    </div>
+    
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><polygon points="36,3 45,20 27,20" fill="#111111"/><g transform="rotate(180 84 84)"><rect x="77" y="77" width="14" height="14" rx="1" fill="#111111"/></g></svg>
+    </div>
+    
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><polygon points="12,27 21,44 3,44" fill="#111111"/><g transform="rotate(270 60 84)"><rect x="53" y="77" width="14" height="14" rx="1" fill="#111111"/></g></svg>
+    </div>
+    
+
+                <div class="big-arrow">→</div>
+
+                <div class="question-mark">
+                    ?
+                </div>
+
+                <div class="big-arrow">→</div>
+
+                <div class="question-mark">
+                    ?
+                </div>
+            </div>
+
+            <div class="info">
+                <span>
+                    Figures: 2
+                </span>
+
+                <span>
+                    Answer choices: 6
+                </span>
+
+                <span>
+                    Correct: B
+                </span>
+            </div>
+
+            <div class="rules">
+                <strong>Generator rules used:</strong><br>
+                Figure 1: <strong>direction_cycle</strong><br>Figure 2: <strong>horizontal_rotation</strong>
+            </div>
+
+            <h2>
+                Choose the correct pair
+            </h2>
+
+            <div class="options">
+                
+            <div class="option">
+                <div class="option-title">
+                    Option A
+                </div>
+
+                <div class="pair">
+                    
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><polygon points="36,99 45,116 27,116" fill="#111111"/><g transform="rotate(90 36 84)"><rect x="29" y="77" width="14" height="14" rx="1" fill="#111111"/></g></svg>
+    </div>
+    
+                    <div class="arrow">→</div>
+                    
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><polygon points="108,27 117,44 99,44" fill="#111111"/><g transform="rotate(90 12 84)"><rect x="5" y="77" width="14" height="14" rx="1" fill="#111111"/></g></svg>
+    </div>
+    
+                </div>
+            </div>
+            
+            <div class="option">
+                <div class="option-title">
+                    Option B
+                </div>
+
+                <div class="pair">
+                    
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><polygon points="36,99 45,116 27,116" fill="#111111"/><rect x="29" y="77" width="14" height="14" rx="1" fill="#111111"/></svg>
+    </div>
+    
+                    <div class="arrow">→</div>
+                    
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><polygon points="108,27 117,44 99,44" fill="#111111"/><g transform="rotate(90 12 84)"><rect x="5" y="77" width="14" height="14" rx="1" fill="#111111"/></g></svg>
+    </div>
+    
+                </div>
+            </div>
+            
+            <div class="option">
+                <div class="option-title">
+                    Option C
+                </div>
+
+                <div class="pair">
+                    
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><polygon points="36,99 45,116 27,116" fill="#111111"/><rect x="29" y="77" width="14" height="14" rx="1" fill="#111111"/></svg>
+    </div>
+    
+                    <div class="arrow">→</div>
+                    
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><polygon points="108,27 117,44 99,44" fill="#111111"/><g transform="rotate(90 12 84)"><circle cx="12" cy="84" r="7" fill="#111111"/></g></svg>
+    </div>
+    
+                </div>
+            </div>
+            
+            <div class="option">
+                <div class="option-title">
+                    Option D
+                </div>
+
+                <div class="pair">
+                    
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><polygon points="36,99 45,116 27,116" fill="#111111"/><rect x="29" y="77" width="14" height="14" rx="1" fill="#111111"/></svg>
+    </div>
+    
+                    <div class="arrow">→</div>
+                    
+    <div class="matrix">
+        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="white"/><rect x="0" y="0" width="120" height="120" fill="none" stroke="#CBD5E1" stroke-width="1"/><line x1="24" y1="0" x2="24" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="24" x2="120" y2="24" stroke="#E5E7EB" stroke-width="0.7"/><line x1="48" y1="0" x2="48" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="48" x2="120" y2="48" stroke="#E5E7EB" stroke-width="0.7"/><line x1="72" y1="0" x2="72" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="72" x2="120" y2="72" stroke="#E5E7EB" stroke-width="0.7"/><line x1="96" y1="0" x2="96" y2="120" stroke="#E5E7EB" stroke-width="0.7"/><line x1="0" y1="96" x2="120" y2="96" stroke="#E5E7EB" stroke-width="0.7"/><polygon points="108,27 117,44 99,44" fill="#111111"/><g transform="rotate(90 12 108)"><rect x="5" y="101" width="14" height="14" rx="1" fill="#111111"/></g></svg>
+    </div>
+    
+                </div>
+            </div>
+            
+            </div>
+
+        </section>
+        
+
+</body>
+</html>

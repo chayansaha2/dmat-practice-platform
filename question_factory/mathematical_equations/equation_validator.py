@@ -1,49 +1,58 @@
-from equation_solver import verify_solution
+from __future__ import annotations
+
+from .equation_solver import verify_solution
 
 
 def validate_question(question):
-    required = [
+    required = {
         "equations",
         "variables",
         "solution",
         "coefficients",
-        "difficulty"
-    ]
+    }
 
-    for field in required:
-        if field not in question:
-            return False, f"Missing field: {field}"
+    missing = required - set(question)
 
-    if len(question["equations"]) != 2:
-        return False, "Exactly two equations required"
+    if missing:
+        return False, f"Missing fields: {sorted(missing)}"
 
-    if len(question["variables"]) != 2:
-        return False, "Exactly two variables required"
-
+    variables = question["variables"]
+    equations = question["equations"]
+    coefficients = question["coefficients"]
     solution = question["solution"]
 
-    if len(solution) != 2:
-        return False, "Exactly two solution values required"
+    variable_count = len(variables)
+
+    if variable_count not in {2, 3, 4}:
+        return False, "Variable count must be 2, 3, or 4"
+
+    if len(equations) != variable_count:
+        return False, "Equation count must equal variable count"
+
+    if len(coefficients) != variable_count:
+        return False, "Coefficient row count must equal variable count"
+
+    if len(solution) != variable_count:
+        return False, "Solution variable count mismatch"
+
+    if set(solution.keys()) != set(variables):
+        return False, "Solution variables do not match variable list"
 
     for value in solution.values():
         if not isinstance(value, int):
-            return False, "Solution must be integer"
+            return False, "Solutions must be integers"
 
         if not 1 <= value <= 20:
-            return False, "Solution must be between 1 and 20"
+            return False, "Solutions must be between 1 and 20"
 
-    a1, b1, _ = question["coefficients"][0]
-    a2, b2, _ = question["coefficients"][1]
-
-    determinant = a1*b2 - a2*b1
-
-    if determinant == 0:
-        return False, "System has no unique solution"
+    for row in coefficients:
+        if len(row) != variable_count + 1:
+            return False, "Invalid coefficient row length"
 
     if not verify_solution(
-        question["coefficients"],
-        question["variables"],
-        solution
+        coefficients,
+        variables,
+        solution,
     ):
         return False, "SymPy verification failed"
 
