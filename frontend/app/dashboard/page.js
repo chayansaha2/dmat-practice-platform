@@ -375,6 +375,179 @@ export default function DashboardPage() {
               </button>
             </section>
 
+            {/* Question Bank Progress */}
+            <section className="mb-8">
+              <div className="mb-4">
+                <p className="text-sm font-semibold uppercase tracking-wider text-blue-400">
+                  Question Bank
+                </p>
+
+                <h2 className="mt-1 text-2xl font-bold text-white">
+                  Your Question Bank Progress
+                </h2>
+
+                <p className="mt-1 text-sm text-slate-400">
+                  Track how many unique questions you have completed
+                  across the full practice bank.
+                </p>
+              </div>
+
+              {dashboard.question_bank_overall && (
+                <div className="mb-5 rounded-2xl border border-blue-900/50 bg-blue-950/30 p-5">
+                  <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                    <div>
+                      <p className="text-sm text-blue-300">
+                        Overall Question Bank
+                      </p>
+
+                      <p className="mt-1 text-3xl font-bold text-white">
+                        {dashboard.question_bank_overall.completed.toLocaleString()}
+                        {" "}
+                        /{" "}
+                        {dashboard.question_bank_overall.total_bank.toLocaleString()}
+                      </p>
+
+                      <p className="mt-1 text-sm text-slate-400">
+                        unique questions completed
+                        {" • "}
+                        {dashboard.question_bank_overall.correct.toLocaleString()}
+                        {" "}correct
+                        {" • "}
+                        {dashboard.question_bank_overall.accuracy.toFixed(2)}%
+                        {" "}accuracy
+                      </p>
+                    </div>
+
+                    <div className="w-full md:w-72">
+                      <div className="flex justify-between text-xs text-slate-400">
+                        <span>Bank coverage</span>
+                        <span>
+                          {dashboard.question_bank_overall.progress_percent.toFixed(1)}%
+                        </span>
+                      </div>
+
+                      <div className="mt-2 h-3 overflow-hidden rounded-full bg-slate-800">
+                        <div
+                          className="h-full rounded-full bg-blue-500 transition-all duration-500"
+                          style={{
+                            width: `${Math.min(
+                              100,
+                              Math.max(
+                                0,
+                                Number(
+                                  dashboard.question_bank_overall
+                                    .progress_percent || 0
+                                )
+                              )
+                            )}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div className="grid gap-4 md:grid-cols-2">
+                {[
+                  "figure_sequence",
+                  "mathematical_equation",
+                  "latin_square",
+                  "general_academic",
+                ].map((category) => {
+                  const item =
+                    dashboard.question_bank_progress?.[category];
+
+                  if (!item) return null;
+
+                  return (
+                    <div
+                      key={category}
+                      className="rounded-2xl border border-slate-800 bg-slate-900 p-5 transition hover:border-slate-700"
+                    >
+                      <div className="flex items-start justify-between gap-4">
+                        <div>
+                          <p className="text-lg font-bold text-white">
+                            {item.name}
+                          </p>
+
+                          <p className="mt-1 text-sm text-slate-500">
+                            {item.completed.toLocaleString()}
+                            {" / "}
+                            {item.total_bank.toLocaleString()}
+                            {" "}questions completed
+                          </p>
+                        </div>
+
+                        <div className="rounded-lg bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-300">
+                          {item.unlock.toLocaleString()} unlocked
+                        </div>
+                      </div>
+
+                      <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-slate-800">
+                        <div
+                          className="h-full rounded-full bg-blue-500 transition-all duration-500"
+                          style={{
+                            width: `${Math.min(
+                              100,
+                              Math.max(
+                                0,
+                                Number(item.progress_percent || 0)
+                              )
+                            )}%`,
+                          }}
+                        />
+                      </div>
+
+                      <div className="mt-4 grid grid-cols-3 gap-3">
+                        <div>
+                          <p className="text-xs text-slate-500">
+                            Correct
+                          </p>
+                          <p className="mt-1 font-semibold text-emerald-400">
+                            {item.correct.toLocaleString()}
+                          </p>
+                        </div>
+
+                        <div>
+                          <p className="text-xs text-slate-500">
+                            Accuracy
+                          </p>
+                          <p className="mt-1 font-semibold text-white">
+                            {Number(item.accuracy || 0).toFixed(1)}%
+                          </p>
+                        </div>
+
+                        <div>
+                          <p className="text-xs text-slate-500">
+                            Attempts
+                          </p>
+                          <p className="mt-1 font-semibold text-white">
+                            {item.attempts.toLocaleString()}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="mt-4 border-t border-slate-800 pt-3">
+                        {item.next_unlock ? (
+                          <p className="text-xs text-slate-500">
+                            {item.remaining.toLocaleString()}
+                            {" "}more unique questions to reach the{" "}
+                            {item.next_unlock.toLocaleString()}
+                            {" "}unlock.
+                          </p>
+                        ) : (
+                          <p className="text-xs font-medium text-emerald-400">
+                            Full 5,000-question practice bank unlocked.
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+
             {/* Summary */}
             <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <StatCard
