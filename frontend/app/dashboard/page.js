@@ -68,6 +68,15 @@ function ScoreBar({ value }) {
         className="h-full rounded-full bg-blue-500 transition-all duration-500"
         style={{ width: `${percentage}%` }}
       />
+      <AcademicMockResults
+        attempts={
+          data?.mock_attempts ||
+          data?.attempts ||
+          data?.mock_results ||
+          []
+        }
+      />
+
     </div>
   );
 }
@@ -197,6 +206,120 @@ function AccuracyChart({ history }) {
         ))}
       </svg>
     </div>
+  );
+}
+
+
+function AcademicMockResults({ attempts = [] }) {
+  const academicAttempts = attempts.filter((item) => {
+    const type = String(
+      item?.test_type ||
+      item?.mock_type ||
+      item?.type ||
+      ""
+    ).toLowerCase();
+
+    return (
+      type.includes("academic") ||
+      type.includes("general_academic")
+    );
+  });
+
+  if (academicAttempts.length === 0) {
+    return null;
+  }
+
+  return (
+    <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-wider text-blue-600">
+            Subject Mock
+          </p>
+          <h2 className="mt-1 text-xl font-bold text-slate-950">
+            General Academic Mock Results
+          </h2>
+          <p className="mt-1 text-sm text-slate-500">
+            Your recent 90-minute General Academic mock performance.
+          </p>
+        </div>
+
+        <a
+          href="/mock/academic"
+          className="rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-slate-800"
+        >
+          Take Another Mock →
+        </a>
+      </div>
+
+      <div className="mt-5 overflow-x-auto">
+        <table className="w-full min-w-[620px] text-sm">
+          <thead>
+            <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wider text-slate-400">
+              <th className="px-3 py-3">Date</th>
+              <th className="px-3 py-3">Score</th>
+              <th className="px-3 py-3">Accuracy</th>
+              <th className="px-3 py-3">Questions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {academicAttempts.slice(0, 10).map((attempt, index) => {
+              const total = Number(
+                attempt?.total_questions || 0
+              );
+
+              const score = Number(
+                attempt?.score || 0
+              );
+
+              const correct = Number(
+                attempt?.correct_answers ||
+                attempt?.correct ||
+                0
+              );
+
+              const accuracy =
+                attempt?.accuracy !== undefined
+                  ? Number(attempt.accuracy)
+                  : total > 0
+                    ? (correct / total) * 100
+                    : score;
+
+              const date =
+                attempt?.created_at ||
+                attempt?.submitted_at ||
+                attempt?.date;
+
+              return (
+                <tr
+                  key={attempt?.id || index}
+                  className="border-b border-slate-100 last:border-0"
+                >
+                  <td className="px-3 py-3 text-slate-600">
+                    {date
+                      ? new Date(date).toLocaleDateString()
+                      : "—"}
+                  </td>
+
+                  <td className="px-3 py-3 font-bold text-slate-950">
+                    {score.toFixed(1)}%
+                  </td>
+
+                  <td className="px-3 py-3 font-semibold text-blue-600">
+                    {accuracy.toFixed(1)}%
+                  </td>
+
+                  <td className="px-3 py-3 text-slate-600">
+                    {total || "—"}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }
 
