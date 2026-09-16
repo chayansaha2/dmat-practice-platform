@@ -48,61 +48,7 @@ const features = [
 export default function Home() {
   return (
     <main className="min-h-screen bg-[#f7f8fa] text-slate-900">
-      {/* Navigation */}
-      <header className="border-b border-slate-200 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 lg:px-8">
-          <Link href="/" className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-lg font-bold text-white">
-              d
-            </div>
-            <div>
-              <div className="text-lg font-bold tracking-tight">dMAT Practice</div>
-              <div className="text-[11px] font-medium uppercase tracking-[0.18em] text-slate-400">
-                Practice Platform
-              </div>
-            </div>
-          </Link>
 
-          <nav className="hidden items-center gap-7 text-sm font-medium text-slate-600 md:flex">
-            <Link
-            href="/question-bank"
-            className="text-sm font-semibold text-slate-600 hover:text-slate-900"
-          >
-            Question Bank
-          </Link>
-          <Link href="/practice" className="transition hover:text-slate-950">
-              Practice
-            </Link>
-            <Link href="/mock/core" className="transition hover:text-slate-950">
-              Core Mock
-            </Link>
-            <Link
-            href="/donate"
-            className="text-sm font-semibold text-slate-600 hover:text-slate-900"
-          >
-            Support ❤️
-          </Link>
-          <Link href="/dashboard" className="transition hover:text-slate-950">
-              Dashboard
-            </Link>
-          </nav>
-
-          <div className="flex items-center gap-2">
-            <Link
-              href="/login"
-              className="hidden rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-950 sm:block"
-            >
-              Log in
-            </Link>
-            <Link
-              href="/signup"
-              className="rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-700"
-            >
-              Get started
-            </Link>
-          </div>
-        </div>
-      </header>
 
       {/* Hero */}
       <section className="relative overflow-hidden">
