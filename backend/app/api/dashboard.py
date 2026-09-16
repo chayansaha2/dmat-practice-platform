@@ -490,7 +490,7 @@ def get_dashboard_summary(user=Depends(get_current_user)):
         traceback.print_exc()
         raise HTTPException(
             status_code=500,
-            detail=f"Dashboard error: {type(exc).__name__}: {exc}",
+            detail="Failed to load dashboard data.",
         )
 
 

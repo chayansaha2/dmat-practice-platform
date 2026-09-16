@@ -1,7 +1,10 @@
+import os
+
+import httpx
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
-from app.core.supabase import supabase
+from app.core.supabase import SUPABASE_URL, SUPABASE_SECRET_KEY
 
 
 security = HTTPBearer()
@@ -10,29 +13,59 @@ security = HTTPBearer()
 def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(security),
 ):
+    """
+    Verify the user's JWT through Supabase Auth without touching
+    the backend database client's auth session.
+
+    This keeps user JWTs completely separate from the server-side
+    Supabase database client.
+    """
+
     token = credentials.credentials
 
     try:
-        response = supabase.auth.get_user(token)
+        response = httpx.get(
+            f"{SUPABASE_URL}/auth/v1/user",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "apikey": SUPABASE_SECRET_KEY,
+            },
+            timeout=10.0,
+        )
 
-        if not response or not response.user:
+        if response.status_code != 200:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Invalid or expired authentication token",
             )
 
-        user = response.user
+        data = response.json()
+
+        user_id = data.get("id")
+        email = data.get("email")
+
+        if not user_id:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid authentication token",
+            )
 
         return {
-            "id": str(user.id),
-            "email": user.email,
+            "id": str(user_id),
+            "email": email,
         }
 
     except HTTPException:
         raise
 
-    except Exception:
+    except Exception as exc:
+        print(
+            "AUTH VERIFICATION ERROR:",
+            repr(exc),
+            flush=True,
+        )
+
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or expired authentication token",
+            detail="Authentication service unavailable",
         )
