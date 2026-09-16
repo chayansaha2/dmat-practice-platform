@@ -123,6 +123,13 @@ export default function ProgressPage() {
           </div>
 
           <Link
+            href="/question-bank"
+            className="rounded-xl border px-5 py-3 text-center font-bold text-slate-700 hover:bg-slate-50"
+          >
+            Question Bank
+          </Link>
+
+          <Link
             href="/practice"
             className="rounded-xl bg-blue-600 px-5 py-3 text-center font-bold text-white hover:bg-blue-700"
           >

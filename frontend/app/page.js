@@ -64,13 +64,25 @@ export default function Home() {
           </Link>
 
           <nav className="hidden items-center gap-7 text-sm font-medium text-slate-600 md:flex">
-            <Link href="/practice" className="transition hover:text-slate-950">
+            <Link
+            href="/question-bank"
+            className="text-sm font-semibold text-slate-600 hover:text-slate-900"
+          >
+            Question Bank
+          </Link>
+          <Link href="/practice" className="transition hover:text-slate-950">
               Practice
             </Link>
             <Link href="/mock/core" className="transition hover:text-slate-950">
               Core Mock
             </Link>
-            <Link href="/dashboard" className="transition hover:text-slate-950">
+            <Link
+            href="/donate"
+            className="text-sm font-semibold text-slate-600 hover:text-slate-900"
+          >
+            Support ❤️
+          </Link>
+          <Link href="/dashboard" className="transition hover:text-slate-950">
               Dashboard
             </Link>
           </nav>
