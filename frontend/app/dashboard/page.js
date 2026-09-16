@@ -529,19 +529,19 @@ export default function DashboardPage() {
                       </p>
 
                       <p className="mt-1 text-3xl font-bold text-white">
-                        {dashboard.question_bank_overall.completed.toLocaleString()}
+                        {Number(dashboard.question_bank_overall?.completed || 0).toLocaleString()}
                         {" "}
                         /{" "}
-                        {dashboard.question_bank_overall.total_bank.toLocaleString()}
+                        {Number(dashboard.question_bank_overall?.total_bank || 0).toLocaleString()}
                       </p>
 
                       <p className="mt-1 text-sm text-slate-400">
                         unique questions completed
                         {" • "}
-                        {dashboard.question_bank_overall.correct.toLocaleString()}
+                        {Number(dashboard.question_bank_overall?.correct || 0).toLocaleString()}
                         {" "}correct
                         {" • "}
-                        {dashboard.question_bank_overall.accuracy.toFixed(2)}%
+                        {Number(dashboard.question_bank_overall?.accuracy || 0).toFixed(2)}%
                         {" "}accuracy
                       </p>
                     </div>
@@ -600,15 +600,15 @@ export default function DashboardPage() {
                           </p>
 
                           <p className="mt-1 text-sm text-slate-500">
-                            {item.completed.toLocaleString()}
+                            {Number(item.completed || 0).toLocaleString()}
                             {" / "}
-                            {item.total_bank.toLocaleString()}
+                            {Number(item.total_bank || 0).toLocaleString()}
                             {" "}questions completed
                           </p>
                         </div>
 
                         <div className="rounded-lg bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-300">
-                          {item.unlock.toLocaleString()} unlocked
+                          {Number(item.unlock || 0).toLocaleString()} unlocked
                         </div>
                       </div>
 
@@ -633,7 +633,7 @@ export default function DashboardPage() {
                             Correct
                           </p>
                           <p className="mt-1 font-semibold text-emerald-400">
-                            {item.correct.toLocaleString()}
+                            {Number(item.correct || 0).toLocaleString()}
                           </p>
                         </div>
 
@@ -651,7 +651,7 @@ export default function DashboardPage() {
                             Attempts
                           </p>
                           <p className="mt-1 font-semibold text-white">
-                            {item.attempts.toLocaleString()}
+                            {Number(item.attempts || 0).toLocaleString()}
                           </p>
                         </div>
                       </div>
@@ -659,9 +659,9 @@ export default function DashboardPage() {
                       <div className="mt-4 border-t border-slate-800 pt-3">
                         {item.next_unlock ? (
                           <p className="text-xs text-slate-500">
-                            {item.remaining.toLocaleString()}
+                            {Number(item.remaining || 0).toLocaleString()}
                             {" "}more unique questions to reach the{" "}
-                            {item.next_unlock.toLocaleString()}
+                            {Number(item.next_unlock || 0).toLocaleString()}
                             {" "}unlock.
                           </p>
                         ) : (
