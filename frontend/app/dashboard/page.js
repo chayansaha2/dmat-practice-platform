@@ -68,15 +68,6 @@ function ScoreBar({ value }) {
         className="h-full rounded-full bg-blue-500 transition-all duration-500"
         style={{ width: `${percentage}%` }}
       />
-      <AcademicMockResults
-        attempts={
-          data?.mock_attempts ||
-          data?.attempts ||
-          data?.mock_results ||
-          []
-        }
-      />
-
     </div>
   );
 }
