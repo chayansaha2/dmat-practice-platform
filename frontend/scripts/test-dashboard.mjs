@@ -14,7 +14,9 @@ for (const line of envText.split("\n")) {
   const key = trimmed.slice(0, index);
   const value = trimmed.slice(index + 1);
 
-  process.env[key] = value;
+  if (process.env[key] === undefined) {
+    process.env[key] = value;
+  }
 }
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;

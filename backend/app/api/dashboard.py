@@ -439,6 +439,22 @@ def get_dashboard_summary(user=Depends(get_current_user)):
             ),
         }
 
+        # Build accuracy history for the dashboard chart.
+        accuracy_history = []
+
+        for attempt in reversed(attempts):
+            accuracy_history.append({
+                "date": attempt.get("created_at"),
+                "accuracy": float(attempt.get("score") or 0),
+                "score": float(attempt.get("score") or 0),
+                "total_questions": int(
+                    attempt.get("total_questions") or 0
+                ),
+            })
+
+        # Keep the history compact for the dashboard.
+        accuracy_history = accuracy_history[-30:]
+
         return {
             "summary": {
                 "total_attempts": total_attempts,
