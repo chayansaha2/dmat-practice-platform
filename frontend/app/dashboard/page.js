@@ -210,115 +210,124 @@ function AccuracyChart({ history }) {
 }
 
 
-function AcademicMockResults({ attempts = [] }) {
-  const academicAttempts = attempts.filter((item) => {
-    const type = String(
-      item?.test_type ||
-      item?.mock_type ||
-      item?.type ||
-      ""
-    ).toLowerCase();
 
-    return (
-      type.includes("academic") ||
-      type.includes("general_academic")
-    );
-  });
-
-  if (academicAttempts.length === 0) {
-    return null;
-  }
+function GeneralAcademicDashboard({ attempts = [] }) {
+  const latest = attempts[0];
 
   return (
-    <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <section className="mt-8 rounded-2xl border border-blue-200 bg-white p-6 shadow-sm">
+      <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-blue-600">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-600">
             Subject Mock
           </p>
-          <h2 className="mt-1 text-xl font-bold text-slate-950">
-            General Academic Mock Results
+
+          <h2 className="mt-2 text-2xl font-black text-slate-950">
+            General Academic Mock
           </h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Your recent 90-minute General Academic mock performance.
+
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
+            Practice General Academic questions in a 90-minute mock and track
+            your performance here.
           </p>
         </div>
 
         <a
           href="/mock/academic"
-          className="rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-slate-800"
+          className="inline-flex shrink-0 items-center justify-center rounded-xl bg-slate-950 px-5 py-3 text-sm font-bold text-white transition hover:bg-slate-800"
         >
-          Take Another Mock →
+          Start General Mock →
         </a>
       </div>
 
-      <div className="mt-5 overflow-x-auto">
-        <table className="w-full min-w-[620px] text-sm">
-          <thead>
-            <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wider text-slate-400">
-              <th className="px-3 py-3">Date</th>
-              <th className="px-3 py-3">Score</th>
-              <th className="px-3 py-3">Accuracy</th>
-              <th className="px-3 py-3">Questions</th>
-            </tr>
-          </thead>
+      {!latest ? (
+        <div className="mt-6 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5">
+          <p className="font-bold text-slate-900">
+            No General Academic Mock completed yet.
+          </p>
 
-          <tbody>
-            {academicAttempts.slice(0, 10).map((attempt, index) => {
-              const total = Number(
-                attempt?.total_questions || 0
-              );
+          <p className="mt-1 text-sm text-slate-500">
+            Complete your first mock and your score will appear here
+            automatically.
+          </p>
+        </div>
+      ) : (
+        <>
+          <div className="mt-6 grid gap-4 sm:grid-cols-3">
+            <div className="rounded-xl bg-slate-950 p-5">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                Latest Score
+              </p>
+              <p className="mt-2 text-3xl font-black text-white">
+                {Number(latest.score || 0).toFixed(1)}%
+              </p>
+            </div>
 
-              const score = Number(
-                attempt?.score || 0
-              );
+            <div className="rounded-xl border border-slate-200 p-5">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                Correct
+              </p>
+              <p className="mt-2 text-3xl font-black text-slate-950">
+                {latest.correct_answers || 0}
+                <span className="text-base font-semibold text-slate-400">
+                  {" "} / {latest.total_questions || 0}
+                </span>
+              </p>
+            </div>
 
-              const correct = Number(
-                attempt?.correct_answers ||
-                attempt?.correct ||
-                0
-              );
+            <div className="rounded-xl border border-slate-200 p-5">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                Attempts
+              </p>
+              <p className="mt-2 text-3xl font-black text-slate-950">
+                {attempts.length}
+              </p>
+            </div>
+          </div>
 
-              const accuracy =
-                attempt?.accuracy !== undefined
-                  ? Number(attempt.accuracy)
-                  : total > 0
-                    ? (correct / total) * 100
-                    : score;
-
-              const date =
-                attempt?.created_at ||
-                attempt?.submitted_at ||
-                attempt?.date;
-
-              return (
-                <tr
-                  key={attempt?.id || index}
-                  className="border-b border-slate-100 last:border-0"
-                >
-                  <td className="px-3 py-3 text-slate-600">
-                    {date
-                      ? new Date(date).toLocaleDateString()
-                      : "—"}
-                  </td>
-
-                  <td className="px-3 py-3 font-bold text-slate-950">
-                    {score.toFixed(1)}%
-                  </td>
-
-                  <td className="px-3 py-3 font-semibold text-blue-600">
-                    {accuracy.toFixed(1)}%
-                  </td>
-
-                  <td className="px-3 py-3 text-slate-600">
-                    {total || "—"}
-                  </td>
+          <div className="mt-6 overflow-x-auto">
+            <table className="w-full min-w-[560px] text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wider text-slate-400">
+                  <th className="px-3 py-3">Date</th>
+                  <th className="px-3 py-3">Score</th>
+                  <th className="px-3 py-3">Correct</th>
+                  <th className="px-3 py-3">Questions</th>
                 </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+              </thead>
+
+              <tbody>
+                {attempts.slice(0, 10).map((attempt, index) => (
+                  <tr
+                    key={attempt.id || index}
+                    className="border-b border-slate-100 last:border-0"
+                  >
+                    <td className="px-3 py-3 text-slate-600">
+                      {attempt.created_at
+                        ? new Date(
+                            attempt.created_at
+                          ).toLocaleDateString()
+                        : "—"}
+                    </td>
+
+                    <td className="px-3 py-3 font-bold text-slate-950">
+                      {Number(attempt.score || 0).toFixed(1)}%
+                    </td>
+
+                    <td className="px-3 py-3 text-slate-600">
+                      {attempt.correct_answers || 0}
+                    </td>
+
+                    <td className="px-3 py-3 text-slate-600">
+                      {attempt.total_questions || 0}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
     </section>
   );
 }
@@ -353,9 +362,13 @@ export default function DashboardPage() {
 
       setUser(session.user);
 
-      const data = await apiRequest(
-        "/api/dashboard/summary"
-      );
+      const [data, academicData] = await Promise.all([
+        apiRequest("/api/dashboard/summary"),
+        apiRequest("/api/dashboard/academic-mocks"),
+      ]);
+
+      data.academic_mock_attempts =
+        academicData?.academic_mock_attempts || [];
 
       setDashboard(data);
     } catch (err) {
@@ -868,7 +881,12 @@ export default function DashboardPage() {
               </div>
             </section>
 
-            {/* Recent attempts */}
+
+            <GeneralAcademicDashboard
+              attempts={dashboard?.academic_mock_attempts || []}
+            />
+
+{/* Recent attempts */}
             <section className="mt-8 rounded-2xl border border-slate-800 bg-slate-900 p-6">
               <div className="flex items-end justify-between gap-3">
                 <div>

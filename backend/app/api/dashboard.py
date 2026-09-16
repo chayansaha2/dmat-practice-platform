@@ -492,3 +492,69 @@ def get_dashboard_summary(user=Depends(get_current_user)):
             status_code=500,
             detail="Failed to load dashboard data.",
         )
+
+
+@router.get("/academic-mocks")
+def get_academic_mock_results(user=Depends(get_current_user)):
+    """
+    Return General Academic Mock attempts for the logged-in user.
+    Kept separate from the main dashboard summary to avoid changing
+    existing Core Mock analytics.
+    """
+    user_id = user["id"]
+
+    try:
+        tests_response = (
+            supabase
+            .table("mock_tests")
+            .select("id")
+            .eq("test_type", "general_academic")
+            .execute()
+        )
+
+        test_ids = [
+            row["id"]
+            for row in (tests_response.data or [])
+            if row.get("id")
+        ]
+
+        if not test_ids:
+            return {
+                "academic_mock_attempts": []
+            }
+
+        attempts_response = (
+            supabase
+            .table("mock_test_attempts")
+            .select(
+                "id,mock_test_id,user_id,score,total_questions,"
+                "correct_answers,incorrect_answers,"
+                "unanswered_answers,total_time_seconds,"
+                "created_at,completed_at,status"
+            )
+            .eq("user_id", user_id)
+            .in_("mock_test_id", test_ids)
+            .order("created_at", desc=True)
+            .limit(20)
+            .execute()
+        )
+
+        return {
+            "academic_mock_attempts": attempts_response.data or []
+        }
+
+    except Exception as exc:
+        import traceback
+
+        print(
+            "ACADEMIC MOCK DASHBOARD ERROR:",
+            repr(exc),
+            flush=True,
+        )
+        traceback.print_exc()
+
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to load General Academic mock results.",
+        )
+
