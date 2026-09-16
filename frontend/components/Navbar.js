@@ -1,0 +1,91 @@
+import Link from "next/link";
+
+const links = [
+  ["Question Bank", "/question-bank"],
+  ["Practice", "/practice"],
+  ["Core Mock", "/mock/core"],
+  ["Dashboard", "/dashboard"],
+];
+
+export default function Navbar() {
+  return (
+    <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
+      <div className="mx-auto flex min-h-[68px] max-w-7xl items-center justify-between gap-4 px-5">
+        <Link
+          href="/"
+          className="flex items-center gap-3"
+          aria-label="dMAT Practice home"
+        >
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-950 text-lg font-black text-white">
+            d
+          </span>
+
+          <span className="hidden sm:block">
+            <span className="block text-base font-black leading-tight text-slate-900">
+              dMAT Practice
+            </span>
+            <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
+              Practice Platform
+            </span>
+          </span>
+        </Link>
+
+        <nav className="hidden items-center gap-6 md:flex">
+          {links.map(([label, href]) => (
+            <Link
+              key={href}
+              href={href}
+              className="text-sm font-semibold text-slate-600 transition hover:text-slate-950"
+            >
+              {label}
+            </Link>
+          ))}
+
+          <Link
+            href="/donate"
+            className="text-sm font-bold text-slate-700 transition hover:text-red-600"
+          >
+            Support ❤️
+          </Link>
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <Link
+            href="/login"
+            className="hidden rounded-xl px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 sm:block"
+          >
+            Log in
+          </Link>
+
+          <Link
+            href="/signup"
+            className="rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-slate-800"
+          >
+            Get started
+          </Link>
+        </div>
+      </div>
+
+      <div className="overflow-x-auto border-t border-slate-100 md:hidden">
+        <nav className="mx-auto flex min-w-max max-w-7xl gap-5 px-5 py-3">
+          {links.map(([label, href]) => (
+            <Link
+              key={href}
+              href={href}
+              className="text-sm font-semibold text-slate-600"
+            >
+              {label}
+            </Link>
+          ))}
+
+          <Link
+            href="/donate"
+            className="text-sm font-bold text-red-600"
+          >
+            Support ❤️
+          </Link>
+        </nav>
+      </div>
+    </header>
+  );
+}
