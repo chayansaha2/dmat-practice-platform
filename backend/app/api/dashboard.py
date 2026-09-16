@@ -138,6 +138,14 @@ def get_dashboard_summary(user=Depends(get_current_user)):
                 "unanswered": 0,
                 "accuracy": 0,
             },
+            "general_academic": {
+                "name": "General Academic",
+                "total": 0,
+                "correct": 0,
+                "incorrect": 0,
+                "unanswered": 0,
+                "accuracy": 0,
+            },
         }
 
         difficulty_stats = {

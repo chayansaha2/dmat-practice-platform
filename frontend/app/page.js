@@ -115,6 +115,35 @@ export default function Home() {
         </div>
       </section>
 
+      {/* General Academic Mock */}
+      <section className="border-b border-slate-200 bg-slate-950">
+        <div className="mx-auto max-w-7xl px-6 py-12 lg:px-8">
+          <div className="flex flex-col justify-between gap-6 rounded-2xl border border-slate-800 bg-slate-900 p-7 md:flex-row md:items-center">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-400">
+                Subject mock
+              </p>
+
+              <h2 className="mt-2 text-2xl font-bold text-white">
+                General Academic Mock
+              </h2>
+
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">
+                A 90-minute practice mock with verified General Academic
+                questions and four-option answers.
+              </p>
+            </div>
+
+            <Link
+              href="/mock/academic"
+              className="inline-flex shrink-0 items-center justify-center rounded-xl bg-white px-6 py-3 text-sm font-bold text-slate-950 transition hover:bg-slate-200"
+            >
+              Start Academic Mock →
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* Modules */}
       <section className="border-y border-slate-200 bg-white">
         <div className="mx-auto max-w-7xl px-6 py-20 lg:px-8">

@@ -18,6 +18,7 @@ const SECTION_NAMES = {
   figure_sequence: "Figure Sequences",
   mathematical_equation: "Mathematical Equations",
   latin_square: "Latin Squares",
+  general_academic: "General Academic",
 };
 
 const DIFFICULTY_ORDER = ["easy", "medium", "hard"];
