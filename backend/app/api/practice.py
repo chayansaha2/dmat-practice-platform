@@ -250,42 +250,70 @@ def start_practice(
         .execute()
     )
 
-    # Record exposure for this user.
+    # Record exposure for all questions in ONE database request.
     now = datetime.now(timezone.utc).isoformat()
 
-    for question in questions:
-        existing = (
+    exposure_rows = [
+        {
+            "user_id": current_user["id"],
+            "question_id": question["id"],
+            "times_seen": 1,
+            "times_answered": 0,
+            "times_correct": 0,
+            "last_seen_at": now,
+        }
+        for question in questions
+    ]
+
+    if exposure_rows:
+        existing_response = (
             supabase
             .table("user_question_progress")
             .select("question_id,times_seen")
             .eq("user_id", current_user["id"])
-            .eq("question_id", question["id"])
-            .limit(1)
+            .in_(
+                "question_id",
+                [q["id"] for q in questions],
+            )
             .execute()
         )
 
-        if existing.data:
-            supabase.table(
-                "user_question_progress"
-            ).update({
-                "times_seen": existing.data[0]["times_seen"] + 1,
-                "last_seen_at": now,
-            }).eq(
-                "user_id", current_user["id"]
-            ).eq(
-                "question_id", question["id"]
-            ).execute()
-        else:
-            supabase.table(
-                "user_question_progress"
-            ).insert({
-                "user_id": current_user["id"],
-                "question_id": question["id"],
-                "times_seen": 1,
-                "times_answered": 0,
-                "times_correct": 0,
-                "last_seen_at": now,
-            }).execute()
+        existing = {
+            row["question_id"]: row
+            for row in (existing_response.data or [])
+        }
+
+        upsert_rows = []
+
+        for question in questions:
+            question_id = question["id"]
+
+            if question_id in existing:
+                upsert_rows.append({
+                    "user_id": current_user["id"],
+                    "question_id": question_id,
+                    "times_seen": existing[question_id]["times_seen"] + 1,
+                    "last_seen_at": now,
+                })
+            else:
+                upsert_rows.append({
+                    "user_id": current_user["id"],
+                    "question_id": question_id,
+                    "times_seen": 1,
+                    "times_answered": 0,
+                    "times_correct": 0,
+                    "last_seen_at": now,
+                })
+
+        (
+            supabase
+            .table("user_question_progress")
+            .upsert(
+                upsert_rows,
+                on_conflict="user_id,question_id",
+            )
+            .execute()
+        )
 
     if not link_response.data:
         (
