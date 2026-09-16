@@ -534,31 +534,15 @@ def get_dashboard_summary(user=Depends(get_current_user)):
 def get_academic_mock_results(user=Depends(get_current_user)):
     """
     Return General Academic Mock attempts for the logged-in user.
-    Kept separate from the main dashboard summary to avoid changing
-    existing Core Mock analytics.
+
+    This endpoint is intentionally isolated from the main dashboard
+    so an Academic Mock query cannot break the rest of the dashboard.
     """
     user_id = user["id"]
 
     try:
-        tests_response = (
-            supabase
-            .table("mock_tests")
-            .select("id")
-            .eq("test_type", "general_academic")
-            .execute()
-        )
-
-        test_ids = [
-            row["id"]
-            for row in (tests_response.data or [])
-            if row.get("id")
-        ]
-
-        if not test_ids:
-            return {
-                "academic_mock_attempts": []
-            }
-
+        # Get the user's mock attempts using only columns that are
+        # already written by the mock submission endpoints.
         attempts_response = (
             supabase
             .table("mock_test_attempts")
@@ -569,14 +553,49 @@ def get_academic_mock_results(user=Depends(get_current_user)):
                 "created_at,completed_at,status"
             )
             .eq("user_id", user_id)
-            .in_("mock_test_id", test_ids)
             .order("created_at", desc=True)
-            .limit(20)
+            .limit(50)
             .execute()
         )
 
+        all_attempts = attempts_response.data or []
+
+        if not all_attempts:
+            return {"academic_mock_attempts": []}
+
+        # Determine which mock tests are General Academic.
+        mock_ids = list({
+            row.get("mock_test_id")
+            for row in all_attempts
+            if row.get("mock_test_id")
+        })
+
+        if not mock_ids:
+            return {"academic_mock_attempts": []}
+
+        tests_response = (
+            supabase
+            .table("mock_tests")
+            .select("id,test_type")
+            .in_("id", mock_ids)
+            .execute()
+        )
+
+        academic_ids = {
+            row["id"]
+            for row in (tests_response.data or [])
+            if row.get("id")
+            and row.get("test_type") == "general_academic"
+        }
+
+        academic_attempts = [
+            attempt
+            for attempt in all_attempts
+            if attempt.get("mock_test_id") in academic_ids
+        ]
+
         return {
-            "academic_mock_attempts": attempts_response.data or []
+            "academic_mock_attempts": academic_attempts[:20]
         }
 
     except Exception as exc:
@@ -589,8 +608,10 @@ def get_academic_mock_results(user=Depends(get_current_user)):
         )
         traceback.print_exc()
 
-        raise HTTPException(
-            status_code=500,
-            detail="Failed to load General Academic mock results.",
-        )
+        # Do not break the complete dashboard if Academic results
+        # cannot currently be read.
+        return {
+            "academic_mock_attempts": [],
+            "warning": "Academic mock results temporarily unavailable.",
+        }
 
