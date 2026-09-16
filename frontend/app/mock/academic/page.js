@@ -411,20 +411,7 @@ export default function GeneralAcademicMockPage() {
                 {currentQuestion.question?.question_text}
               </h2>
 
-              {currentQuestion.question?.question_data && (
-                <div className="mt-6 overflow-x-auto rounded-xl border bg-slate-50 p-4">
-                  <pre className="whitespace-pre-wrap text-sm leading-6 text-slate-700">
-                    {typeof currentQuestion.question.question_data ===
-                    "string"
-                      ? currentQuestion.question.question_data
-                      : JSON.stringify(
-                          currentQuestion.question.question_data,
-                          null,
-                          2
-                        )}
-                  </pre>
-                </div>
-              )}
+
             </div>
 
             <div className="mt-8 space-y-3">
