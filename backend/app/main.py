@@ -6,6 +6,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.questions import router as questions_router
 from app.api.practice import router as practice_router
 from app.api.mocks import router as mocks_router
+from app.api.progress import router as progress_router
+from app.api.bank import router as bank_router
 
 
 app = FastAPI(
@@ -34,6 +36,8 @@ app.include_router(dashboard_router)
 app.include_router(questions_router)
 app.include_router(practice_router)
 app.include_router(mocks_router)
+app.include_router(progress_router)
+app.include_router(bank_router)
 
 
 @app.get("/")

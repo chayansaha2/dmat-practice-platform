@@ -59,40 +59,81 @@ def make_safe_question(question: dict) -> dict:
 
 
 def fetch_questions(
+    user_id: str,
     category: str,
     difficulty: Optional[str],
     question_count: int,
 ):
-    query = (
+    """
+    Fast user-aware selection.
+
+    Priority:
+    1. Unseen questions
+    2. Previously seen weak questions
+
+    Unlock levels:
+    100 -> 500 -> 1000 -> 5000
+    """
+
+    rpc_response = supabase.rpc(
+        "get_practice_question_ids",
+        {
+            "p_user_id": user_id,
+            "p_category": category,
+            "p_difficulty": difficulty,
+            "p_count": question_count,
+        },
+    ).execute()
+
+    rows = rpc_response.data or []
+
+    question_ids = [
+        row["question_id"]
+        for row in rows
+    ]
+
+    if len(question_ids) < question_count:
+        raise HTTPException(
+            status_code=404,
+            detail=(
+                f"Only {len(question_ids)} questions are "
+                f"available for your current unlocked bank."
+            ),
+        )
+
+    response = (
         supabase
         .table("questions")
         .select(
             "id,category,subtopic,difficulty,"
             "question_text,question_data,options"
         )
-        .eq("category", category)
+        .in_("id", question_ids)
         .eq("validation_status", "verified")
         .eq("is_active", True)
+        .execute()
     )
-
-    if difficulty:
-        query = query.eq("difficulty", difficulty)
-
-    response = query.limit(1000).execute()
 
     questions = response.data or []
 
-    if len(questions) < question_count:
+    question_map = {
+        question["id"]: question
+        for question in questions
+    }
+
+    ordered = [
+        question_map[question_id]
+        for question_id in question_ids
+        if question_id in question_map
+    ]
+
+    if len(ordered) < question_count:
         raise HTTPException(
-            status_code=404,
-            detail=(
-                f"Only {len(questions)} verified questions are "
-                f"available for this selection."
-            ),
+            status_code=500,
+            detail="Question selection could not be completed.",
         )
 
-    return random.sample(questions, question_count)
-
+    return ordered[:question_count]
 
 def get_owned_session(session_id: str, user_id: str):
     """
@@ -164,6 +205,7 @@ def start_practice(
         )
 
     questions = fetch_questions(
+        user_id=current_user["id"],
         category=request.category,
         difficulty=request.difficulty,
         question_count=request.question_count,
@@ -207,6 +249,43 @@ def start_practice(
         .insert(session_question_rows)
         .execute()
     )
+
+    # Record exposure for this user.
+    now = datetime.now(timezone.utc).isoformat()
+
+    for question in questions:
+        existing = (
+            supabase
+            .table("user_question_progress")
+            .select("question_id,times_seen")
+            .eq("user_id", current_user["id"])
+            .eq("question_id", question["id"])
+            .limit(1)
+            .execute()
+        )
+
+        if existing.data:
+            supabase.table(
+                "user_question_progress"
+            ).update({
+                "times_seen": existing.data[0]["times_seen"] + 1,
+                "last_seen_at": now,
+            }).eq(
+                "user_id", current_user["id"]
+            ).eq(
+                "question_id", question["id"]
+            ).execute()
+        else:
+            supabase.table(
+                "user_question_progress"
+            ).insert({
+                "user_id": current_user["id"],
+                "question_id": question["id"],
+                "times_seen": 1,
+                "times_answered": 0,
+                "times_correct": 0,
+                "last_seen_at": now,
+            }).execute()
 
     if not link_response.data:
         (
@@ -412,6 +491,52 @@ def submit_answer(
             })
             .execute()
         )
+
+    # Update long-term per-user question progress.
+    progress_response = (
+        supabase
+        .table("user_question_progress")
+        .select(
+            "question_id,times_seen,times_answered,times_correct"
+        )
+        .eq("user_id", current_user["id"])
+        .eq("question_id", request.question_id)
+        .limit(1)
+        .execute()
+    )
+
+    progress_now = datetime.now(timezone.utc).isoformat()
+
+    if progress_response.data:
+        progress = progress_response.data[0]
+
+        supabase.table(
+            "user_question_progress"
+        ).update({
+            "times_seen": max(progress["times_seen"], 1),
+            "times_answered": progress["times_answered"] + 1,
+            "times_correct": (
+                progress["times_correct"] +
+                (1 if is_correct else 0)
+            ),
+            "last_answered_at": progress_now,
+        }).eq(
+            "user_id", current_user["id"]
+        ).eq(
+            "question_id", request.question_id
+        ).execute()
+    else:
+        supabase.table(
+            "user_question_progress"
+        ).insert({
+            "user_id": current_user["id"],
+            "question_id": request.question_id,
+            "times_seen": 1,
+            "times_answered": 1,
+            "times_correct": 1 if is_correct else 0,
+            "last_seen_at": progress_now,
+            "last_answered_at": progress_now,
+        }).execute()
 
     # Find the question's position in this session.
     question_order = link_response.data[0]["question_order"]
