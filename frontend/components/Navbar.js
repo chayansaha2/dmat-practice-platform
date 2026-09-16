@@ -5,6 +5,7 @@ const links = [
   ["Question Bank", "/question-bank"],
   ["Practice", "/practice"],
   ["Core Mock", "/mock/core"],
+  ["General Mock", "/mock/academic"],
   ["Dashboard", "/dashboard"],
 ];
 
@@ -106,6 +107,13 @@ export default function Navbar() {
             className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100"
           >
             Core Mock
+          </Link>
+
+          <Link
+            href="/mock/academic"
+            className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100"
+          >
+            General Mock
           </Link>
 
           <Link
