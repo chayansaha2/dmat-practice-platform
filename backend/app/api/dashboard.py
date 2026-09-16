@@ -404,11 +404,29 @@ def get_dashboard_summary(user=Depends(get_current_user)):
             for item in question_bank_progress.values()
         )
 
+        total_bank_attempts = sum(
+            item["attempts"]
+            for item in question_bank_progress.values()
+        )
+
+        question_bank_overall_accuracy = (
+            round(
+                total_bank_correct
+                / total_bank_attempts
+                * 100,
+                2,
+            )
+            if total_bank_attempts
+            else 0
+        )
+
         question_bank_overall = {
             "total_bank": total_bank_questions,
             "completed": total_completed_questions,
             "seen": total_seen_questions,
             "correct": total_bank_correct,
+            "attempts": total_bank_attempts,
+            "accuracy": question_bank_overall_accuracy,
             "progress_percent": (
                 round(
                     min(total_completed_questions, total_bank_questions)
