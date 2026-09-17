@@ -451,6 +451,53 @@ def validate_row(row, category, number):
 
     errors = []
 
+    # --------------------------------------------------------
+    # STRICT LATIN SQUARE OPTION VALIDATION
+    # --------------------------------------------------------
+    # Never allow an answer label whose option does not contain
+    # the generator's actual correct answer.
+    if category == "latin_square":
+
+        options = row.get("options")
+        correct_option = row.get("correct_answer")
+        answer_data = row.get("answer_data") or {}
+        correct_answers = answer_data.get("correct_answers")
+
+        if not isinstance(options, dict):
+            errors.append("latin_options_not_dict")
+
+        elif set(options.keys()) != {"A", "B", "C", "D"}:
+            errors.append("latin_options_labels")
+
+        elif not correct_option:
+            errors.append("latin_correct_option_missing")
+
+        elif correct_option not in options:
+            errors.append("latin_correct_option_not_in_options")
+
+        elif not isinstance(correct_answers, list) or not correct_answers:
+            errors.append("latin_correct_answers_missing")
+
+        else:
+            expected = "|".join(
+                str(value).strip()
+                for value in correct_answers
+            )
+
+            actual = str(
+                options.get(correct_option, "")
+            ).strip()
+
+            if actual != expected:
+                errors.append(
+                    "latin_correct_option_value_mismatch"
+                )
+
+            if len(set(options.values())) != 4:
+                errors.append(
+                    "latin_duplicate_option_values"
+                )
+
     if row["category"] != category:
         errors.append("category")
 
@@ -561,6 +608,61 @@ for category, path in BANKS.items():
         "Invalid:",
         invalid
     )
+
+
+# ============================================================
+# LATIN SAFETY CHECK
+# ============================================================
+
+latin_rows = [
+    row for row in all_rows
+    if row.get("category") == "latin_square"
+]
+
+latin_invalid = []
+
+for number, row in enumerate(latin_rows, start=1):
+
+    options = row.get("options") or {}
+    correct_option = row.get("correct_answer")
+    answer_data = row.get("answer_data") or {}
+    correct_answers = answer_data.get("correct_answers") or []
+
+    expected = "|".join(
+        str(value).strip()
+        for value in correct_answers
+    )
+
+    actual = str(
+        options.get(correct_option, "")
+    ).strip()
+
+    if (
+        set(options.keys()) != {"A", "B", "C", "D"}
+        or correct_option not in options
+        or actual != expected
+        or len(set(options.values())) != 4
+    ):
+        latin_invalid.append(number)
+
+print("\n")
+print("=" * 70)
+print("LATIN PRODUCTION IMPORT SAFETY CHECK")
+print("=" * 70)
+print("Latin rows:", len(latin_rows))
+print("Invalid Latin rows:", len(latin_invalid))
+
+if latin_invalid:
+    print(
+        "First invalid rows:",
+        latin_invalid[:10]
+    )
+    print(
+        "IMPORT ABORTED: invalid Latin question detected."
+    )
+    sys.exit(1)
+
+print("Latin safety check: PASS")
 
 
 # ============================================================
