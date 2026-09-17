@@ -800,7 +800,11 @@ def submit_core_mock(
             },
         )
 
-        selected = submitted_answer["selected_answer"]
+        selected = (
+            str(submitted_answer["selected_answer"]).strip().upper()
+            if submitted_answer["selected_answer"] is not None
+            else None
+        )
         time_spent = submitted_answer["time_spent_seconds"]
 
         correct_answer = str(
