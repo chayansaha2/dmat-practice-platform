@@ -301,56 +301,6 @@ function FigureOption({ value }) {
 }
 
 
-
-function QuestionNavigator({
-  total,
-  currentIndex,
-  onJump,
-}) {
-  if (!total) return null;
-
-  return (
-    
-      <QuestionNavigator
-        total={questions.length}
-        currentIndex={currentIndex}
-        onJump={jumpToQuestion}
-      />
-
-<div className="sticky top-[72px] z-30 mb-3 rounded-xl border border-slate-200 bg-white/95 px-3 py-2 shadow-md backdrop-blur">
-      <div className="mb-2 flex items-center justify-between">
-        <span className="text-xs font-bold uppercase tracking-wide text-slate-500">
-          Questions
-        </span>
-        <span className="text-xs font-semibold text-slate-400">
-          {currentIndex + 1} / {total}
-        </span>
-      </div>
-
-      <div className="flex max-h-16 flex-wrap gap-1.5 overflow-y-auto">
-        {Array.from({ length: total }, (_, index) => {
-          const active = index === currentIndex;
-
-          return (
-            <button
-              key={index}
-              type="button"
-              onClick={() => onJump(index)}
-              className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-xs font-bold transition ${
-                active
-                  ? "bg-blue-600 text-white shadow-sm"
-                  : "border border-slate-200 bg-slate-50 text-slate-600 hover:border-blue-300 hover:bg-blue-50"
-              }`}
-            >
-              {index + 1}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 function FigurePredictionOptions({
   options,
   selected,
@@ -360,13 +310,59 @@ function FigurePredictionOptions({
   const frame5 = options?.frame5 || {};
   const frame6 = options?.frame6 || {};
 
+  const renderOption = (frame, letter) => {
+    const svg = frame?.[letter];
+    const active = selected?.[letter === "A" ? "frame5" : "frame6"] === letter;
+
+    return (
+      <button
+        key={letter}
+        type="button"
+        disabled={disabled}
+        onClick={() =>
+          onChoose(
+            letter === "A" || letter === "B" || letter === "C"
+              ? (frame === frame5 ? "frame5" : "frame6")
+              : "frame5",
+            letter
+          )
+        }
+        className={`flex w-full items-center gap-1.5 rounded-lg border-2 p-1.5 transition ${
+          active
+            ? "border-blue-500 bg-blue-50"
+            : "border-slate-200 bg-white hover:border-slate-400"
+        } ${disabled ? "cursor-default" : ""}`}
+      >
+        <span
+          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold ${
+            active
+              ? "bg-blue-600 text-white"
+              : "bg-slate-100 text-slate-700"
+          }`}
+        >
+          {letter}
+        </span>
+
+        <div className="flex flex-1 items-center justify-center">
+          {svg ? (
+            <FigureMatrix svg={svg} size="option" />
+          ) : (
+            <div className="flex h-[76px] w-[76px] items-center justify-center text-xs text-red-400">
+              Missing
+            </div>
+          )}
+        </div>
+      </button>
+    );
+  };
+
   const renderColumn = (title, frame, frameKey) => (
-    <div className="min-w-0">
-      <div className="mb-1.5 text-center text-xs font-bold uppercase tracking-wide text-slate-600">
+    <div className="min-w-0 flex-1">
+      <div className="mb-2 text-center text-sm font-bold text-slate-700">
         {title}
       </div>
 
-      <div className="grid grid-cols-3 gap-2">
+      <div className="space-y-1.5">
         {["A", "B", "C"].map((letter) => {
           const svg = frame?.[letter];
           const active = selected?.[frameKey] === letter;
@@ -377,14 +373,14 @@ function FigurePredictionOptions({
               type="button"
               disabled={disabled}
               onClick={() => onChoose(frameKey, letter)}
-              className={`flex min-h-[104px] flex-col items-center justify-center rounded-lg border-2 px-1.5 py-1.5 transition ${
+              className={`flex w-full items-center gap-1.5 rounded-lg border-2 p-1.5 transition ${
                 active
                   ? "border-blue-500 bg-blue-50"
-                  : "border-slate-200 bg-white hover:border-blue-300 hover:bg-slate-50"
+                  : "border-slate-200 bg-white hover:border-slate-400"
               } ${disabled ? "cursor-default" : ""}`}
             >
               <span
-                className={`mb-1 flex h-6 w-6 items-center justify-center rounded-md text-xs font-bold ${
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold ${
                   active
                     ? "bg-blue-600 text-white"
                     : "bg-slate-100 text-slate-700"
@@ -393,13 +389,15 @@ function FigurePredictionOptions({
                 {letter}
               </span>
 
-              {svg ? (
-                <FigureMatrix svg={svg} size="option" />
-              ) : (
-                <span className="text-[10px] text-red-400">
-                  Missing
-                </span>
-              )}
+              <div className="flex flex-1 items-center justify-center overflow-hidden">
+                {svg ? (
+                  <FigureMatrix svg={svg} size="option" />
+                ) : (
+                  <span className="text-xs text-red-400">
+                    Missing matrix
+                  </span>
+                )}
+              </div>
             </button>
           );
         })}
@@ -408,7 +406,7 @@ function FigurePredictionOptions({
   );
 
   return (
-    <div className="grid grid-cols-2 gap-4">
+    <div className="grid grid-cols-2 gap-3">
       {renderColumn("Matrix 5", frame5, "frame5")}
       {renderColumn("Matrix 6", frame6, "frame6")}
     </div>
@@ -583,32 +581,6 @@ export default function PracticeSessionPage() {
           (correctCount / answeredCount) * 100
         )
       : 0;
-
-  const jumpToQuestion = (index) => {
-    if (index < 0 || index >= questions.length) return;
-
-    setCurrentIndex(index);
-    setSubmitted(false);
-    setError("");
-    setShowTimeUp(false);
-    setTimeLeft(60);
-
-    setFigureSelections({
-      frame5: "",
-      frame6: "",
-    });
-  };
-
-  const chooseFigureAnswer = (frameKey, letter) => {
-    if (submitted) return;
-
-    setFigureSelections((prev) => ({
-      ...prev,
-      [frameKey]: letter,
-    }));
-
-    setError("");
-  };
 
   async function submitAnswer(isTimeout = false) {
     if (!currentQuestion) return;
@@ -1026,13 +998,13 @@ export default function PracticeSessionPage() {
         type="button"
         disabled={submitted}
         onClick={() => chooseAnswer(letter)}
-        className={`flex w-full items-center gap-2 rounded-lg border-2 p-1.5 text-left transition ${
+        className={`flex w-full items-center gap-3 rounded-xl border-2 p-3 text-left transition ${
           selected
             ? "border-blue-500 bg-blue-50"
             : "border-slate-200 bg-white"
         } ${submitted ? "cursor-default" : ""}`}
       >
-        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-slate-100 text-sm font-bold text-slate-700">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 font-bold text-slate-700">
           {letter}
         </div>
 
@@ -1140,7 +1112,7 @@ export default function PracticeSessionPage() {
                       submitting ||
                       !selected
                     }
-                    className="rounded-lg bg-blue-600 px-6 py-2.5 font-semibold text-white hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-xl bg-blue-600 px-7 py-3 font-semibold text-white hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {submitting
                       ? "Checking..."
@@ -1150,7 +1122,7 @@ export default function PracticeSessionPage() {
                   questions.length - 1 ? (
                   <button
                     onClick={goNext}
-                    className="rounded-lg bg-blue-600 px-6 py-2.5 font-semibold text-white hover:bg-blue-500"
+                    className="rounded-xl bg-blue-600 px-7 py-3 font-semibold text-white hover:bg-blue-500"
                   >
                     Next Question →
                   </button>
