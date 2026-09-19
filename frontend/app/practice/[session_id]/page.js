@@ -75,19 +75,18 @@ function SvgVisual({ svg, className = "h-full w-full" }) {
 }
 
 
+
 function FigureMatrix({ svg, option = false }) {
   if (!svg || typeof svg !== "string") {
     return (
-      <div className="flex aspect-square w-full max-w-[104px] items-center justify-center rounded-lg border border-slate-200 bg-white">
+      <div className="flex aspect-square w-full max-w-[104px] items-center justify-center rounded-lg border-2 border-slate-400 bg-white">
         <span className="text-xs text-slate-400">—</span>
       </div>
     );
   }
 
   /*
-   * Some generated figures place symbols very close to the SVG
-   * viewBox boundary. Expand the viewBox slightly so symbols such
-   * as arrows / corner shapes are never visually clipped.
+   * Give the SVG a little breathing room so edge symbols are not clipped.
    */
   let safeSvg = svg;
 
@@ -112,7 +111,8 @@ function FigureMatrix({ svg, option = false }) {
       const padX = w * 0.055;
       const padY = h * 0.055;
 
-      const newViewBox = `viewBox="${x - padX} ${y - padY} ${w + padX * 2} ${h + padY * 2}"`;
+      const newViewBox =
+        `viewBox="${x - padX} ${y - padY} ${w + padX * 2} ${h + padY * 2}"`;
 
       safeSvg = svg.replace(
         /viewBox=["']\s*[-\d.]+\s+[-\d.]+\s+[-\d.]+\s+[-\d.]+\s*["']/i,
@@ -121,12 +121,23 @@ function FigureMatrix({ svg, option = false }) {
     }
   }
 
+  /*
+   * Strengthen the generated matrix grid.
+   * Only replace very light grid colours; symbol colours remain unchanged.
+   */
+  safeSvg = safeSvg
+    .replace(/stroke=["']#e2e8f0["']/gi, 'stroke="#94a3b8"')
+    .replace(/stroke=["']#e5e7eb["']/gi, 'stroke="#94a3b8"')
+    .replace(/stroke=["']#cbd5e1["']/gi, 'stroke="#94a3b8"')
+    .replace(/stroke=["']#dbe4ee["']/gi, 'stroke="#94a3b8"')
+    .replace(/stroke=["']#dde5ee["']/gi, 'stroke="#94a3b8"');
+
   return (
     <div
       className={
         option
-          ? "flex aspect-square w-full max-w-[92px] items-center justify-center overflow-visible rounded-lg border border-slate-200 bg-white p-1"
-          : "flex aspect-square w-full max-w-[104px] items-center justify-center overflow-visible rounded-lg border border-slate-200 bg-white p-1"
+          ? "flex aspect-square w-full max-w-[92px] items-center justify-center overflow-visible rounded-lg border-2 border-slate-400 bg-white p-1 shadow-sm"
+          : "flex aspect-square w-full max-w-[104px] items-center justify-center overflow-visible rounded-lg border-2 border-slate-400 bg-white p-1 shadow-sm"
       }
     >
       <div
