@@ -1121,7 +1121,7 @@ export default function PracticeSessionPage() {
                     onClick={submitAnswer}
                     disabled={
                       submitting ||
-                      !selected
+                      timeLeft <= 0
                     }
                     className="rounded-xl bg-blue-600 px-7 py-3 font-semibold text-white hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
                   >
