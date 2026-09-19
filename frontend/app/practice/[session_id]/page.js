@@ -77,10 +77,16 @@ function SvgVisual({ svg, className = "h-full w-full" }) {
 
 
 
-function FigureMatrix({ svg, option = false }) {
+function FigureMatrix({ svg, size = "normal" }) {
   if (!svg || typeof svg !== "string") {
     return (
-      <div className="flex aspect-square w-full max-w-[104px] items-center justify-center rounded-lg border-2 border-slate-500 bg-white">
+      <div
+        className={
+          size === "option"
+            ? "flex h-[88px] w-[88px] shrink-0 items-center justify-center rounded-lg border-2 border-slate-500 bg-white"
+            : "flex aspect-square w-full max-w-[104px] items-center justify-center rounded-lg border-2 border-slate-500 bg-white"
+        }
+      >
         <span className="text-xs text-slate-400">—</span>
       </div>
     );
@@ -88,7 +94,7 @@ function FigureMatrix({ svg, option = false }) {
 
   let safeSvg = svg;
 
-  // Expand SVG viewBox slightly to prevent edge clipping.
+  // Expand SVG viewBox slightly to prevent clipping.
   const viewBoxMatch = svg.match(
     /viewBox=["']\s*([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s*["']/i
   );
@@ -103,71 +109,28 @@ function FigureMatrix({ svg, option = false }) {
       Number.isFinite(x) &&
       Number.isFinite(y) &&
       Number.isFinite(w) &&
-      Number.isFinite(h) &&
-      w > 0 &&
-      h > 0
+      Number.isFinite(h)
     ) {
-      const padX = w * 0.055;
-      const padY = h * 0.055;
+      const pad = Math.max(w, h) * 0.04;
 
       safeSvg = svg.replace(
-        /viewBox=["']\s*[-\d.]+\s+[-\d.]+\s+[-\d.]+\s+[-\d.]+\s*["']/i,
-        `viewBox="${x - padX} ${y - padY} ${w + padX * 2} ${h + padY * 2}"`
+        /viewBox=["'][^"']+["']/i,
+        `viewBox="${x - pad} ${y - pad} ${w + pad * 2} ${h + pad * 2}"`
       );
     }
   }
 
-  /*
-   * Make ONLY the light grid strokes darker.
-   * Symbol strokes such as black, pink and yellow remain unchanged.
-   */
-  const gridColors = [
-    "#f1f5f9",
-    "#f0f4f8",
-    "#eef2f7",
-    "#eaf0f6",
-    "#e8eef5",
-    "#e5ebf2",
-    "#e2e8f0",
-    "#e1e8ef",
-    "#dfe7ef",
-    "#dde5ee",
-    "#dbe4ee",
-    "#d9e2ec",
-    "#d7e0ea",
-    "#cbd5e1"
-  ];
-
-  for (const color of gridColors) {
-    const escaped = color.replace("#", "\\#");
-
-    safeSvg = safeSvg.replace(
-      new RegExp(`stroke=["']${escaped}["']`, "gi"),
-      'stroke="#94a3b8"'
-    );
-
-    safeSvg = safeSvg.replace(
-      new RegExp(`stroke:\\s*${escaped}`, "gi"),
-      "stroke:#94a3b8"
-    );
-  }
-
-  // Increase visibility of the matrix grid without affecting symbols.
-  safeSvg = safeSvg.replace(
-    /stroke=["']#94a3b8["']/gi,
-    'stroke="#64748b"'
-  );
+  const sizeClass =
+    size === "option"
+      ? "h-[88px] w-[88px] sm:h-[96px] sm:w-[96px]"
+      : "h-full w-full";
 
   return (
     <div
-      className={
-        option
-          ? "flex aspect-square w-full max-w-[92px] items-center justify-center overflow-visible rounded-lg border-2 border-slate-500 bg-white p-1 shadow-sm"
-          : "flex aspect-square w-full max-w-[104px] items-center justify-center overflow-visible rounded-lg border-2 border-slate-500 bg-white p-1 shadow-sm"
-      }
+      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-lg border-2 border-slate-500 bg-white ${sizeClass}`}
     >
       <div
-        className="[&>svg]:block [&>svg]:h-full [&>svg]:w-full [&>svg]:max-h-full [&>svg]:max-w-full"
+        className="flex h-full w-full items-center justify-center [&>svg]:block [&>svg]:h-full [&>svg]:w-full"
         dangerouslySetInnerHTML={{ __html: safeSvg }}
       />
     </div>
@@ -339,10 +302,10 @@ function FigureOption({ value }) {
     value.second_matrix;
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="flex min-w-0 items-center justify-center gap-2 sm:gap-3">
       {matrix5 && <FigureMatrix svg={matrix5} size="option" />}
 
-      <span className="text-xl font-bold text-slate-300">
+      <span className="shrink-0 text-lg font-bold text-slate-300">
         →
       </span>
 
