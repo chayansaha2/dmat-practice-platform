@@ -582,6 +582,17 @@ export default function PracticeSessionPage() {
         )
       : 0;
 
+  const chooseFigureAnswer = (frameKey, letter) => {
+    if (submitted) return;
+
+    setFigureSelections((prev) => ({
+      ...prev,
+      [frameKey]: letter,
+    }));
+
+    setError("");
+  };
+
   async function submitAnswer(isTimeout = false) {
     if (!currentQuestion) return;
 
