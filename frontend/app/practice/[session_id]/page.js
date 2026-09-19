@@ -284,36 +284,131 @@ function EquationOption({ value }) {
 
 function FigureOption({ value }) {
   if (!value || typeof value !== "object") {
-    return (
-      <span className="text-sm text-slate-500">
-        Invalid figure option
-      </span>
-    );
+    return <span className="text-sm text-slate-500">Invalid figure option</span>;
   }
 
-  const matrix5 =
+  const svg =
     value.matrix_5 ||
     value.matrix5 ||
-    value.first_matrix;
-
-  const matrix6 =
-    value.matrix_6 ||
-    value.matrix6 ||
-    value.second_matrix;
+    value.first_matrix ||
+    value;
 
   return (
-    <div className="flex w-full min-w-0 items-center justify-center gap-2 sm:gap-3">
-      <div className="h-[92px] w-[92px] shrink-0 sm:h-[104px] sm:w-[104px]">
-        {matrix5 && <FigureMatrix svg={matrix5} size="option" />}
+    <div className="flex items-center justify-center">
+      {svg && <FigureMatrix svg={svg} size="option" />}
+    </div>
+  );
+}
+
+
+function FigurePredictionOptions({
+  options,
+  selected,
+  onChoose,
+  disabled,
+}) {
+  const frame5 = options?.frame5 || {};
+  const frame6 = options?.frame6 || {};
+
+  const renderOption = (frame, letter) => {
+    const svg = frame?.[letter];
+    const active = selected?.[letter === "A" ? "frame5" : "frame6"] === letter;
+
+    return (
+      <button
+        key={letter}
+        type="button"
+        disabled={disabled}
+        onClick={() =>
+          onChoose(
+            letter === "A" || letter === "B" || letter === "C"
+              ? (frame === frame5 ? "frame5" : "frame6")
+              : "frame5",
+            letter
+          )
+        }
+        className={`flex w-full items-center gap-2 rounded-lg border-2 p-2 transition ${
+          active
+            ? "border-blue-500 bg-blue-50"
+            : "border-slate-200 bg-white hover:border-slate-400"
+        } ${disabled ? "cursor-default" : ""}`}
+      >
+        <span
+          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-sm font-bold ${
+            active
+              ? "bg-blue-600 text-white"
+              : "bg-slate-100 text-slate-700"
+          }`}
+        >
+          {letter}
+        </span>
+
+        <div className="flex flex-1 items-center justify-center">
+          {svg ? (
+            <FigureMatrix svg={svg} size="option" />
+          ) : (
+            <div className="flex h-[76px] w-[76px] items-center justify-center text-xs text-red-400">
+              Missing
+            </div>
+          )}
+        </div>
+      </button>
+    );
+  };
+
+  const renderColumn = (title, frame, frameKey) => (
+    <div className="min-w-0 flex-1">
+      <div className="mb-2 text-center text-sm font-bold text-slate-700">
+        {title}
       </div>
 
-      <span className="shrink-0 text-xl font-bold text-slate-400">
-        →
-      </span>
+      <div className="space-y-2">
+        {["A", "B", "C"].map((letter) => {
+          const svg = frame?.[letter];
+          const active = selected?.[frameKey] === letter;
 
-      <div className="h-[92px] w-[92px] shrink-0 sm:h-[104px] sm:w-[104px]">
-        {matrix6 && <FigureMatrix svg={matrix6} size="option" />}
+          return (
+            <button
+              key={letter}
+              type="button"
+              disabled={disabled}
+              onClick={() => onChoose(frameKey, letter)}
+              className={`flex w-full items-center gap-2 rounded-lg border-2 p-2 transition ${
+                active
+                  ? "border-blue-500 bg-blue-50"
+                  : "border-slate-200 bg-white hover:border-slate-400"
+              } ${disabled ? "cursor-default" : ""}`}
+            >
+              <span
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-sm font-bold ${
+                  active
+                    ? "bg-blue-600 text-white"
+                    : "bg-slate-100 text-slate-700"
+                }`}
+              >
+                {letter}
+              </span>
+
+              <div className="flex flex-1 items-center justify-center overflow-hidden">
+                {svg ? (
+                  <FigureMatrix svg={svg} size="option" />
+                ) : (
+                  <span className="text-xs text-red-400">
+                    Missing matrix
+                  </span>
+                )}
+              </div>
+            </button>
+          );
+        })}
       </div>
+    </div>
+  );
+
+  return (
+    <div className="grid grid-cols-2 gap-4">
+      {renderColumn("Matrix 5", frame5, "frame5")}
+      {renderColumn("Matrix 6", frame6, "frame6")}
     </div>
   );
 }
@@ -373,6 +468,10 @@ export default function PracticeSessionPage() {
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const [selectedAnswers, setSelectedAnswers] = useState({});
+  const [figureSelections, setFigureSelections] = useState({
+    frame5: "",
+    frame6: "",
+  });
   const [results, setResults] = useState({});
   const [explanations, setExplanations] = useState({});
 
@@ -431,6 +530,7 @@ export default function PracticeSessionPage() {
 
     setTimeLeft(60);
     setShowTimeUp(false);
+  setFigureSelections({ frame5: "", frame6: "" });
 
     const timer = setInterval(() => {
       setElapsedSeconds((value) => value + 1);
@@ -881,66 +981,43 @@ export default function PracticeSessionPage() {
               }
             >
 
-              {optionEntries.map(([letter, value]) => {
+              {currentQuestion.category === "figure_sequence" ? (
+  <FigurePredictionOptions
+    options={currentQuestion.options || {}}
+    selected={figureSelections}
+    onChoose={chooseFigureAnswer}
+    disabled={submitted}
+  />
+) : (
+  optionEntries.map(([letter, value]) => {
+    const selected = selectedAnswers[currentQuestion.id] === letter;
 
-                const isSelected =
-                  selected === letter;
+    return (
+      <button
+        key={letter}
+        type="button"
+        disabled={submitted}
+        onClick={() => chooseAnswer(letter)}
+        className={`flex w-full items-center gap-3 rounded-xl border-2 p-3 text-left transition ${
+          selected
+            ? "border-blue-500 bg-blue-50"
+            : "border-slate-200 bg-white"
+        } ${submitted ? "cursor-default" : ""}`}
+      >
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 font-bold text-slate-700">
+          {letter}
+        </div>
 
-                let className =
-                  "border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50";
-
-                if (isSelected && !submitted) {
-                  className =
-                    "border-blue-500 bg-blue-50 ring-2 ring-blue-100";
-                }
-
-                if (submitted) {
-                  if (
-                    isSelected &&
-                    currentResult === true
-                  ) {
-                    className =
-                      "border-green-500 bg-green-50";
-                  } else if (
-                    isSelected &&
-                    currentResult === false
-                  ) {
-                    className =
-                      "border-red-500 bg-red-50";
-                  }
-                }
-
-                return (
-                  <button
-                    key={letter}
-                    disabled={submitted}
-                    onClick={() =>
-                      chooseAnswer(letter)
-                    }
-                    className={`flex w-full items-center gap-3 rounded-xl border-2 p-3 text-left transition ${className} ${
-                      submitted
-                        ? "cursor-default"
-                        : ""
-                    }`}
-                  >
-
-                    <div
-                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border text-sm font-bold ${
-                        isSelected
-                          ? "border-blue-600 bg-blue-600 text-white"
-                          : "border-slate-300 bg-slate-50 text-slate-700"
-                      }`}
-                    >
-                      {letter}
-                    </div>
-
-                    <div className="flex min-h-10 flex-1 items-center">
-                      <OptionContent value={value} category={currentQuestion.category} />
-                    </div>
-
-                  </button>
-                );
-              })}
+        <div className="flex min-h-10 flex-1 items-center">
+          <OptionContent
+            value={value}
+            category={currentQuestion.category}
+          />
+        </div>
+      </button>
+    );
+  })
+)}
 
             </div>
 
