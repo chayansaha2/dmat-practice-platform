@@ -301,6 +301,56 @@ function FigureOption({ value }) {
 }
 
 
+
+function QuestionNavigator({
+  total,
+  currentIndex,
+  onJump,
+}) {
+  if (!total) return null;
+
+  return (
+    
+      <QuestionNavigator
+        total={questions.length}
+        currentIndex={currentIndex}
+        onJump={jumpToQuestion}
+      />
+
+<div className="mb-3 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-sm">
+      <div className="mb-2 flex items-center justify-between">
+        <span className="text-xs font-bold uppercase tracking-wide text-slate-500">
+          Questions
+        </span>
+        <span className="text-xs font-semibold text-slate-400">
+          {currentIndex + 1} / {total}
+        </span>
+      </div>
+
+      <div className="flex max-h-16 flex-wrap gap-1.5 overflow-y-auto">
+        {Array.from({ length: total }, (_, index) => {
+          const active = index === currentIndex;
+
+          return (
+            <button
+              key={index}
+              type="button"
+              onClick={() => onJump(index)}
+              className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-xs font-bold transition ${
+                active
+                  ? "bg-blue-600 text-white shadow-sm"
+                  : "border border-slate-200 bg-slate-50 text-slate-600 hover:border-blue-300 hover:bg-blue-50"
+              }`}
+            >
+              {index + 1}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function FigurePredictionOptions({
   options,
   selected,
@@ -327,14 +377,14 @@ function FigurePredictionOptions({
             letter
           )
         }
-        className={`flex w-full items-center gap-2 rounded-lg border-2 p-2 transition ${
+        className={`flex w-full items-center gap-1.5 rounded-lg border-2 p-1.5 transition ${
           active
             ? "border-blue-500 bg-blue-50"
             : "border-slate-200 bg-white hover:border-slate-400"
         } ${disabled ? "cursor-default" : ""}`}
       >
         <span
-          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-sm font-bold ${
+          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold ${
             active
               ? "bg-blue-600 text-white"
               : "bg-slate-100 text-slate-700"
@@ -373,14 +423,14 @@ function FigurePredictionOptions({
               type="button"
               disabled={disabled}
               onClick={() => onChoose(frameKey, letter)}
-              className={`flex w-full items-center gap-2 rounded-lg border-2 p-2 transition ${
+              className={`flex w-full items-center gap-1.5 rounded-lg border-2 p-1.5 transition ${
                 active
                   ? "border-blue-500 bg-blue-50"
                   : "border-slate-200 bg-white hover:border-slate-400"
               } ${disabled ? "cursor-default" : ""}`}
             >
               <span
-                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-sm font-bold ${
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold ${
                   active
                     ? "bg-blue-600 text-white"
                     : "bg-slate-100 text-slate-700"
@@ -581,6 +631,21 @@ export default function PracticeSessionPage() {
           (correctCount / answeredCount) * 100
         )
       : 0;
+
+  const jumpToQuestion = (index) => {
+    if (index < 0 || index >= questions.length) return;
+
+    setCurrentIndex(index);
+    setSubmitted(false);
+    setError("");
+    setShowTimeUp(false);
+    setTimeLeft(60);
+
+    setFigureSelections({
+      frame5: "",
+      frame6: "",
+    });
+  };
 
   const chooseFigureAnswer = (frameKey, letter) => {
     if (submitted) return;
@@ -946,7 +1011,7 @@ export default function PracticeSessionPage() {
         </div>
 
         {/* Main layout */}
-        <div className="grid grid-cols-1 gap-3">
+        <div className="grid grid-cols-1 gap-4">
 
           <section className="rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-sm sm:px-5 sm:py-5">
 
@@ -1009,13 +1074,13 @@ export default function PracticeSessionPage() {
         type="button"
         disabled={submitted}
         onClick={() => chooseAnswer(letter)}
-        className={`flex w-full items-center gap-3 rounded-xl border-2 p-3 text-left transition ${
+        className={`flex w-full items-center gap-2 rounded-lg border-2 p-2 text-left transition ${
           selected
             ? "border-blue-500 bg-blue-50"
             : "border-slate-200 bg-white"
         } ${submitted ? "cursor-default" : ""}`}
       >
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 font-bold text-slate-700">
+        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-slate-100 text-sm font-bold text-slate-700">
           {letter}
         </div>
 
@@ -1123,7 +1188,7 @@ export default function PracticeSessionPage() {
                       submitting ||
                       !selected
                     }
-                    className="rounded-xl bg-blue-600 px-7 py-3 font-semibold text-white hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-lg bg-blue-600 px-6 py-2.5 font-semibold text-white hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {submitting
                       ? "Checking..."
@@ -1133,7 +1198,7 @@ export default function PracticeSessionPage() {
                   questions.length - 1 ? (
                   <button
                     onClick={goNext}
-                    className="rounded-xl bg-blue-600 px-7 py-3 font-semibold text-white hover:bg-blue-500"
+                    className="rounded-lg bg-blue-600 px-6 py-2.5 font-semibold text-white hover:bg-blue-500"
                   >
                     Next Question →
                   </button>
