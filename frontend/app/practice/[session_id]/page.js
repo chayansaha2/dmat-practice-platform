@@ -317,7 +317,7 @@ function QuestionNavigator({
         onJump={jumpToQuestion}
       />
 
-<div className="mb-3 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-sm">
+<div className="sticky top-[72px] z-30 mb-3 rounded-xl border border-slate-200 bg-white/95 px-3 py-2 shadow-md backdrop-blur">
       <div className="mb-2 flex items-center justify-between">
         <span className="text-xs font-bold uppercase tracking-wide text-slate-500">
           Questions
@@ -360,59 +360,13 @@ function FigurePredictionOptions({
   const frame5 = options?.frame5 || {};
   const frame6 = options?.frame6 || {};
 
-  const renderOption = (frame, letter) => {
-    const svg = frame?.[letter];
-    const active = selected?.[letter === "A" ? "frame5" : "frame6"] === letter;
-
-    return (
-      <button
-        key={letter}
-        type="button"
-        disabled={disabled}
-        onClick={() =>
-          onChoose(
-            letter === "A" || letter === "B" || letter === "C"
-              ? (frame === frame5 ? "frame5" : "frame6")
-              : "frame5",
-            letter
-          )
-        }
-        className={`flex w-full items-center gap-1.5 rounded-lg border-2 p-1.5 transition ${
-          active
-            ? "border-blue-500 bg-blue-50"
-            : "border-slate-200 bg-white hover:border-slate-400"
-        } ${disabled ? "cursor-default" : ""}`}
-      >
-        <span
-          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold ${
-            active
-              ? "bg-blue-600 text-white"
-              : "bg-slate-100 text-slate-700"
-          }`}
-        >
-          {letter}
-        </span>
-
-        <div className="flex flex-1 items-center justify-center">
-          {svg ? (
-            <FigureMatrix svg={svg} size="option" />
-          ) : (
-            <div className="flex h-[76px] w-[76px] items-center justify-center text-xs text-red-400">
-              Missing
-            </div>
-          )}
-        </div>
-      </button>
-    );
-  };
-
   const renderColumn = (title, frame, frameKey) => (
-    <div className="min-w-0 flex-1">
-      <div className="mb-2 text-center text-sm font-bold text-slate-700">
+    <div className="min-w-0">
+      <div className="mb-1.5 text-center text-xs font-bold uppercase tracking-wide text-slate-600">
         {title}
       </div>
 
-      <div className="space-y-2">
+      <div className="grid grid-cols-3 gap-2">
         {["A", "B", "C"].map((letter) => {
           const svg = frame?.[letter];
           const active = selected?.[frameKey] === letter;
@@ -423,14 +377,14 @@ function FigurePredictionOptions({
               type="button"
               disabled={disabled}
               onClick={() => onChoose(frameKey, letter)}
-              className={`flex w-full items-center gap-1.5 rounded-lg border-2 p-1.5 transition ${
+              className={`flex min-h-[104px] flex-col items-center justify-center rounded-lg border-2 px-1.5 py-1.5 transition ${
                 active
                   ? "border-blue-500 bg-blue-50"
-                  : "border-slate-200 bg-white hover:border-slate-400"
+                  : "border-slate-200 bg-white hover:border-blue-300 hover:bg-slate-50"
               } ${disabled ? "cursor-default" : ""}`}
             >
               <span
-                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold ${
+                className={`mb-1 flex h-6 w-6 items-center justify-center rounded-md text-xs font-bold ${
                   active
                     ? "bg-blue-600 text-white"
                     : "bg-slate-100 text-slate-700"
@@ -439,15 +393,13 @@ function FigurePredictionOptions({
                 {letter}
               </span>
 
-              <div className="flex flex-1 items-center justify-center overflow-hidden">
-                {svg ? (
-                  <FigureMatrix svg={svg} size="option" />
-                ) : (
-                  <span className="text-xs text-red-400">
-                    Missing matrix
-                  </span>
-                )}
-              </div>
+              {svg ? (
+                <FigureMatrix svg={svg} size="option" />
+              ) : (
+                <span className="text-[10px] text-red-400">
+                  Missing
+                </span>
+              )}
             </button>
           );
         })}
@@ -1011,7 +963,7 @@ export default function PracticeSessionPage() {
         </div>
 
         {/* Main layout */}
-        <div className="grid grid-cols-1 gap-4">
+        <div className="grid grid-cols-1 gap-3">
 
           <section className="rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-sm sm:px-5 sm:py-5">
 
@@ -1074,7 +1026,7 @@ export default function PracticeSessionPage() {
         type="button"
         disabled={submitted}
         onClick={() => chooseAnswer(letter)}
-        className={`flex w-full items-center gap-2 rounded-lg border-2 p-2 text-left transition ${
+        className={`flex w-full items-center gap-2 rounded-lg border-2 p-1.5 text-left transition ${
           selected
             ? "border-blue-500 bg-blue-50"
             : "border-slate-200 bg-white"
