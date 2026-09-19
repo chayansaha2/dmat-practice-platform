@@ -74,29 +74,68 @@ function SvgVisual({ svg, className = "h-full w-full" }) {
   );
 }
 
-function FigureMatrix({ svg, size = "normal" }) {
-  if (!isSvg(svg)) {
+
+function FigureMatrix({ svg, option = false }) {
+  if (!svg || typeof svg !== "string") {
     return (
-      <div className="flex h-full w-full items-center justify-center text-sm text-slate-400">
-        Invalid figure
+      <div className="flex aspect-square w-full max-w-[104px] items-center justify-center rounded-lg border border-slate-200 bg-white">
+        <span className="text-xs text-slate-400">—</span>
       </div>
     );
   }
 
-  const dimensions =
-    size === "option"
-      ? "h-28 w-28 sm:h-32 sm:w-32 lg:h-36 lg:w-36"
-      : "h-32 w-32 sm:h-36 sm:w-36 lg:h-40 lg:w-40";
+  /*
+   * Some generated figures place symbols very close to the SVG
+   * viewBox boundary. Expand the viewBox slightly so symbols such
+   * as arrows / corner shapes are never visually clipped.
+   */
+  let safeSvg = svg;
+
+  const viewBoxMatch = svg.match(
+    /viewBox=["']\s*([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s*["']/i
+  );
+
+  if (viewBoxMatch) {
+    const x = Number(viewBoxMatch[1]);
+    const y = Number(viewBoxMatch[2]);
+    const w = Number(viewBoxMatch[3]);
+    const h = Number(viewBoxMatch[4]);
+
+    if (
+      Number.isFinite(x) &&
+      Number.isFinite(y) &&
+      Number.isFinite(w) &&
+      Number.isFinite(h) &&
+      w > 0 &&
+      h > 0
+    ) {
+      const padX = w * 0.055;
+      const padY = h * 0.055;
+
+      const newViewBox = `viewBox="${x - padX} ${y - padY} ${w + padX * 2} ${h + padY * 2}"`;
+
+      safeSvg = svg.replace(
+        /viewBox=["']\s*[-\d.]+\s+[-\d.]+\s+[-\d.]+\s+[-\d.]+\s*["']/i,
+        newViewBox
+      );
+    }
+  }
 
   return (
     <div
-      className={`${dimensions} overflow-hidden rounded-xl border-2 border-slate-200 bg-white p-1 shadow-sm`}
+      className={
+        option
+          ? "flex aspect-square w-full max-w-[92px] items-center justify-center overflow-visible rounded-lg border border-slate-200 bg-white p-1"
+          : "flex aspect-square w-full max-w-[104px] items-center justify-center overflow-visible rounded-lg border border-slate-200 bg-white p-1"
+      }
     >
-      <SvgVisual svg={svg} />
+      <div
+        className="[&>svg]:block [&>svg]:h-full [&>svg]:w-full [&>svg]:max-h-full [&>svg]:max-w-full"
+        dangerouslySetInnerHTML={{ __html: safeSvg }}
+      />
     </div>
   );
 }
-
 
 function FigureSequenceDisplay({ question }) {
   const raw = question?.question_data || {};
@@ -158,7 +197,7 @@ function FigureSequenceDisplay({ question }) {
               ?
             </span>
 
-            <div className="flex aspect-square w-full max-w-[108px] items-center justify-center rounded-lg border-2 border-dashed border-blue-300 bg-blue-50 sm:max-w-[118px]">
+            <div className="flex aspect-square w-full max-w-[104px] items-center justify-center rounded-lg border-2 border-dashed border-blue-300 bg-blue-50 sm:max-w-[112px]">
               <span className="text-3xl font-bold text-blue-500">?</span>
             </div>
           </div>
@@ -565,7 +604,7 @@ export default function PracticeSessionPage() {
     return (
       <main className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
         <div className="max-w-lg rounded-2xl border border-red-200 bg-white p-8 text-center shadow-sm">
-          <h1 className="text-2xl font-bold text-red-600">
+          <h1 className="text-xl font-bold text-red-600">
             Unable to load practice
           </h1>
 
@@ -733,7 +772,7 @@ export default function PracticeSessionPage() {
             dMAT<span className="text-blue-600">.</span>
           </button>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
 
             <div className="hidden text-right sm:block">
               <p className="text-xs text-slate-500">
