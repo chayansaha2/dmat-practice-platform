@@ -312,11 +312,11 @@ function FigurePredictionOptions({
 
   const renderColumn = (title, frame, frameKey) => (
     <div className="min-w-0">
-      <div className="mb-3 text-center text-base font-bold text-slate-700">
+      <h2 className="mb-3 text-center text-base font-bold text-slate-700">
         {title}
-      </div>
+      </h2>
 
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 gap-2">
         {["A", "B", "C"].map((letter) => {
           const svg = frame?.[letter];
           const active = selected?.[frameKey] === letter;
@@ -328,8 +328,9 @@ function FigurePredictionOptions({
               disabled={disabled}
               onClick={() => onChoose(frameKey, letter)}
               className={[
-                "min-h-[105px] rounded-xl border-2 bg-white p-2",
-                "flex items-center gap-2 transition",
+                "flex min-w-0 flex-col items-center justify-center",
+                "rounded-xl border-2 bg-white p-2",
+                "transition",
                 active
                   ? "border-blue-500 bg-blue-50 shadow-sm"
                   : "border-slate-200 hover:border-slate-400",
@@ -338,8 +339,8 @@ function FigurePredictionOptions({
             >
               <span
                 className={[
-                  "flex h-8 w-8 shrink-0 items-center justify-center",
-                  "rounded-lg text-sm font-bold",
+                  "mb-1 flex h-7 w-7 items-center justify-center",
+                  "rounded-md text-xs font-bold",
                   active
                     ? "bg-blue-600 text-white"
                     : "bg-slate-100 text-slate-700",
@@ -348,17 +349,15 @@ function FigurePredictionOptions({
                 {letter}
               </span>
 
-              <div className="flex flex-1 items-center justify-center">
-                {svg ? (
-                  <div className="scale-100">
-                    <FigureMatrix svg={svg} size="option" />
-                  </div>
-                ) : (
-                  <span className="text-xs text-red-400">
-                    Missing matrix
-                  </span>
-                )}
-              </div>
+              {svg ? (
+                <div className="flex h-[82px] w-[82px] items-center justify-center">
+                  <FigureMatrix svg={svg} size="option" />
+                </div>
+              ) : (
+                <div className="flex h-[82px] w-[82px] items-center justify-center text-xs text-red-400">
+                  Missing
+                </div>
+              )}
             </button>
           );
         })}
@@ -367,7 +366,7 @@ function FigurePredictionOptions({
   );
 
   return (
-    <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+    <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-8 md:grid-cols-2">
       {renderColumn("Matrix 5", frame5, "frame5")}
       {renderColumn("Matrix 6", frame6, "frame6")}
     </div>
