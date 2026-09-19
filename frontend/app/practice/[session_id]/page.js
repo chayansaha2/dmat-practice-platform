@@ -675,6 +675,17 @@ export default function PracticeSessionPage() {
     }
   }
 
+  function chooseFigureAnswer(frameKey, letter) {
+    if (submitted) return;
+
+    setFigureSelections((prev) => ({
+      ...prev,
+      [frameKey]: letter,
+    }));
+
+    setError("");
+  }
+
   function chooseAnswer(letter) {
     if (!currentQuestion) return;
 
