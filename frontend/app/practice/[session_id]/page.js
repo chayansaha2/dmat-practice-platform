@@ -316,7 +316,7 @@ function FigurePredictionOptions({
         {title}
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-3 gap-3">
         {["A", "B", "C"].map((letter) => {
           const svg = frame?.[letter];
           const active = selected?.[frameKey] === letter;
@@ -328,7 +328,7 @@ function FigurePredictionOptions({
               disabled={disabled}
               onClick={() => onChoose(frameKey, letter)}
               className={[
-                "min-h-[120px] rounded-xl border-2 bg-white p-2",
+                "min-h-[105px] rounded-xl border-2 bg-white p-2",
                 "flex items-center gap-2 transition",
                 active
                   ? "border-blue-500 bg-blue-50 shadow-sm"
@@ -350,7 +350,7 @@ function FigurePredictionOptions({
 
               <div className="flex flex-1 items-center justify-center">
                 {svg ? (
-                  <div className="scale-110">
+                  <div className="scale-100">
                     <FigureMatrix svg={svg} size="option" />
                   </div>
                 ) : (
@@ -367,7 +367,7 @@ function FigurePredictionOptions({
   );
 
   return (
-    <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
       {renderColumn("Matrix 5", frame5, "frame5")}
       {renderColumn("Matrix 6", frame6, "frame6")}
     </div>
