@@ -302,14 +302,18 @@ function FigureOption({ value }) {
     value.second_matrix;
 
   return (
-    <div className="flex min-w-0 items-center justify-center gap-2 sm:gap-3">
-      {matrix5 && <FigureMatrix svg={matrix5} size="option" />}
+    <div className="flex w-full min-w-0 items-center justify-center gap-2 sm:gap-3">
+      <div className="h-[92px] w-[92px] shrink-0 sm:h-[104px] sm:w-[104px]">
+        {matrix5 && <FigureMatrix svg={matrix5} size="option" />}
+      </div>
 
-      <span className="shrink-0 text-lg font-bold text-slate-300">
+      <span className="shrink-0 text-xl font-bold text-slate-400">
         →
       </span>
 
-      {matrix6 && <FigureMatrix svg={matrix6} size="option" />}
+      <div className="h-[92px] w-[92px] shrink-0 sm:h-[104px] sm:w-[104px]">
+        {matrix6 && <FigureMatrix svg={matrix6} size="option" />}
+      </div>
     </div>
   );
 }
