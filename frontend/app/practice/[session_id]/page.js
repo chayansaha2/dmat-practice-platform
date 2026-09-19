@@ -85,8 +85,8 @@ function FigureMatrix({ svg, size = "normal" }) {
 
   const dimensions =
     size === "option"
-      ? "h-40 w-40 sm:h-44 sm:w-44"
-      : "h-48 w-48 sm:h-56 sm:w-56";
+      ? "h-28 w-28 sm:h-32 sm:w-32 lg:h-36 lg:w-36"
+      : "h-32 w-32 sm:h-36 sm:w-36 lg:h-40 lg:w-40";
 
   return (
     <div
@@ -97,55 +97,72 @@ function FigureMatrix({ svg, size = "normal" }) {
   );
 }
 
-function FigureSequenceDisplay({ question }) {
-  const data = question?.question_data || {};
-  const observed = Array.isArray(data.observed_matrices)
-    ? data.observed_matrices
-    : [];
 
-  if (observed.length === 0) {
+function FigureSequenceDisplay({ question }) {
+  const raw = question?.question_data || {};
+  const data =
+    raw?.question_data ||
+    raw?.data ||
+    raw ||
+    {};
+
+  const observed =
+    (Array.isArray(data.sequence) && data.sequence.length
+      ? data.sequence
+      : null) ||
+    (Array.isArray(data.sequence_figures) && data.sequence_figures.length
+      ? data.sequence_figures
+      : null) ||
+    (Array.isArray(data.observed_matrices) && data.observed_matrices.length
+      ? data.observed_matrices
+      : null) ||
+    [];
+
+  const figures = observed.filter(
+    (x) => typeof x === "string" && x.trim().length > 0
+  );
+
+  if (figures.length < 4) {
     return (
-      <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600">
+      <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
         Figure sequence data is unavailable.
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-center gap-3">
-        {observed.map((svg, index) => (
-          <div key={index} className="flex flex-col items-center gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-              Matrix {index + 1}
+    <div className="w-full overflow-hidden">
+      <div className="flex items-center justify-center gap-1.5 sm:gap-2">
+        {figures.slice(0, 4).map((svg, index) => (
+          <div
+            key={index}
+            className="flex min-w-0 flex-1 flex-col items-center gap-1"
+          >
+            <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+              {index + 1}
             </span>
             <FigureMatrix svg={svg} />
           </div>
         ))}
 
-        <div className="flex items-center px-1 text-2xl font-bold text-slate-300">
+        <div className="shrink-0 px-0.5 text-lg font-bold text-slate-300">
           →
         </div>
 
-        <div className="flex flex-col items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wide text-blue-500">
-            Next
-          </span>
+        {[1, 2].map((index) => (
+          <div
+            key={`next-${index}`}
+            className="flex min-w-0 flex-1 flex-col items-center gap-1"
+          >
+            <span className="text-[10px] font-semibold uppercase tracking-wide text-blue-500">
+              ?
+            </span>
 
-          <div className="flex h-48 w-48 items-center justify-center rounded-xl border-2 border-dashed border-blue-300 bg-blue-50 sm:h-56 sm:w-56">
-            <span className="text-5xl font-bold text-blue-500">?</span>
+            <div className="flex aspect-square w-full max-w-[108px] items-center justify-center rounded-lg border-2 border-dashed border-blue-300 bg-blue-50 sm:max-w-[118px]">
+              <span className="text-3xl font-bold text-blue-500">?</span>
+            </div>
           </div>
-        </div>
-
-        <div className="flex flex-col items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wide text-blue-500">
-            Next
-          </span>
-
-          <div className="flex h-48 w-48 items-center justify-center rounded-xl border-2 border-dashed border-blue-300 bg-blue-50 sm:h-56 sm:w-56">
-            <span className="text-5xl font-bold text-blue-500">?</span>
-          </div>
-        </div>
+        ))}
       </div>
     </div>
   );
@@ -323,6 +340,8 @@ export default function PracticeSessionPage() {
   const [error, setError] = useState("");
 
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [timeLeft, setTimeLeft] = useState(60);
+  const [showTimeUp, setShowTimeUp] = useState(false);
   const questionStartedAt = useRef(0);
 
   const [finished, setFinished] = useState(false);
@@ -367,15 +386,34 @@ export default function PracticeSessionPage() {
   useEffect(() => {
     if (loading || finished) return;
 
+    setTimeLeft(60);
+    setShowTimeUp(false);
+
     const timer = setInterval(() => {
       setElapsedSeconds((value) => value + 1);
+
+      setTimeLeft((value) => {
+        if (value <= 1) {
+          clearInterval(timer);
+          setShowTimeUp(true);
+
+          setTimeout(() => {
+            submitAnswer(true);
+          }, 700);
+
+          return 0;
+        }
+        return value - 1;
+      });
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [loading, finished]);
+  }, [loading, finished, currentIndex]);
 
   useEffect(() => {
     questionStartedAt.current = Date.now();
+    setTimeLeft(60);
+    setShowTimeUp(false);
   }, [currentIndex]);
 
   const currentQuestion = questions[currentIndex];
@@ -401,13 +439,13 @@ export default function PracticeSessionPage() {
         )
       : 0;
 
-  async function submitAnswer() {
+  async function submitAnswer(isTimeout = false) {
     if (!currentQuestion) return;
 
     const answer =
-      selectedAnswers[currentQuestion.id];
+      selectedAnswers[currentQuestion.id] || "";
 
-    if (!answer) {
+    if (!answer && !isTimeout) {
       setError("Please select an answer first.");
       return;
     }
@@ -654,10 +692,39 @@ export default function PracticeSessionPage() {
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900">
+      {showTimeUp && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+          <div className="mx-4 w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-2xl">
+            <h2 className="mb-3 text-4xl font-extrabold text-red-600">
+              Time's Up!
+            </h2>
+            <p className="mb-6 text-slate-600">
+              Your 60 seconds for this question have ended.
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowTimeUp(false)}
+              className="rounded-xl bg-slate-900 px-7 py-3 font-semibold text-white"
+            >
+              Continue
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div
+        className={`fixed right-3 top-2 z-50 rounded-lg border px-3 py-1.5 text-base font-extrabold shadow-md ${
+          timeLeft <= 10
+            ? "border-red-300 bg-red-50 text-red-600 animate-pulse"
+            : "border-slate-200 bg-white text-slate-800"
+        }`}
+      >
+        {timeLeft}s
+      </div>
 
       {/* Header */}
       <header className="sticky top-0 z-20 border-b bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
+        <div className="mx-auto flex max-w-[1500px] items-center justify-between px-4 py-2 sm:px-6">
 
           <button
             onClick={() => router.push("/practice")}
@@ -693,10 +760,10 @@ export default function PracticeSessionPage() {
         </div>
       </header>
 
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+      <div className="mx-auto max-w-[1500px] px-3 py-3 sm:px-5">
 
         {/* Progress */}
-        <div className="mb-6">
+        <div className="mb-3">
 
           <div className="mb-2 flex items-center justify-between text-sm">
             <span className="font-semibold">
@@ -725,12 +792,12 @@ export default function PracticeSessionPage() {
         </div>
 
         {/* Main layout */}
-        <div className="grid gap-6 lg:grid-cols-[1fr_280px]">
+        <div className="grid grid-cols-1 gap-3">
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+          <section className="rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-sm sm:px-5 sm:py-5">
 
             {/* Category */}
-            <div className="mb-6 flex flex-wrap items-center gap-2">
+            <div className="mb-3 flex flex-wrap items-center gap-2">
 
               <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
                 {categoryLabel}
@@ -751,8 +818,8 @@ export default function PracticeSessionPage() {
             </div>
 
             {/* Question text */}
-            <div className="mb-8">
-              <h1 className="text-xl font-bold leading-8 sm:text-2xl">
+            <div className="mb-3">
+              <h1 className="text-lg font-bold leading-7 sm:text-xl">
                 {currentQuestion.question_text}
               </h1>
             </div>
@@ -763,7 +830,13 @@ export default function PracticeSessionPage() {
             />
 
             {/* Options */}
-            <div className="mt-8 space-y-3">
+            <div
+              className={
+                currentQuestion.category === "figure_sequence"
+                  ? "mt-4 grid grid-cols-1 gap-3 md:grid-cols-2"
+                  : "mt-5 space-y-3"
+              }
+            >
 
               {optionEntries.map(([letter, value]) => {
 
@@ -801,7 +874,7 @@ export default function PracticeSessionPage() {
                     onClick={() =>
                       chooseAnswer(letter)
                     }
-                    className={`flex w-full items-center gap-4 rounded-xl border-2 p-4 text-left transition ${className} ${
+                    className={`flex w-full items-center gap-3 rounded-xl border-2 p-3 text-left transition ${className} ${
                       submitted
                         ? "cursor-default"
                         : ""
@@ -809,7 +882,7 @@ export default function PracticeSessionPage() {
                   >
 
                     <div
-                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border font-bold ${
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border text-sm font-bold ${
                         isSelected
                           ? "border-blue-600 bg-blue-600 text-white"
                           : "border-slate-300 bg-slate-50 text-slate-700"
@@ -952,80 +1025,7 @@ export default function PracticeSessionPage() {
           </section>
 
           {/* Question navigator */}
-          <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:sticky lg:top-24">
-
-            <div className="mb-4">
-              <h2 className="font-bold">
-                Questions
-              </h2>
-
-              <p className="mt-1 text-xs text-slate-500">
-                Click a number to review.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-5 gap-2">
-
-              {questions.map((question, index) => {
-
-                const answered =
-                  results[question.id] !==
-                  undefined;
-
-                const isCurrent =
-                  index === currentIndex;
-
-                let style =
-                  "border-slate-200 bg-white text-slate-700";
-
-                if (answered) {
-                  style =
-                    results[question.id]
-                      ? "border-green-500 bg-green-50 text-green-700"
-                      : "border-red-500 bg-red-50 text-red-700";
-                }
-
-                if (isCurrent) {
-                  style =
-                    "border-blue-600 bg-blue-600 text-white";
-                }
-
-                return (
-                  <button
-                    key={question.id}
-                    onClick={() => {
-                      setCurrentIndex(index);
-                      setError("");
-                    }}
-                    className={`flex h-10 items-center justify-center rounded-lg border text-sm font-bold ${style}`}
-                  >
-                    {index + 1}
-                  </button>
-                );
-              })}
-
-            </div>
-
-            <div className="mt-5 space-y-2 border-t pt-4 text-xs text-slate-500">
-
-              <div className="flex items-center gap-2">
-                <span className="h-3 w-3 rounded-sm bg-green-100 border border-green-500" />
-                Correct
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className="h-3 w-3 rounded-sm bg-red-100 border border-red-500" />
-                Incorrect
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className="h-3 w-3 rounded-sm bg-blue-600" />
-                Current
-              </div>
-
-            </div>
-
-          </aside>
+          
 
         </div>
 
