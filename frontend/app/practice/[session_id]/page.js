@@ -434,6 +434,7 @@ export default function PracticeSessionPage() {
   });
   const [results, setResults] = useState({});
   const [explanations, setExplanations] = useState({});
+  const [correctAnswers, setCorrectAnswers] = useState({});
 
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -585,6 +586,12 @@ export default function PracticeSessionPage() {
         ...previous,
         [currentQuestion.id]:
           result.explanation || "",
+      }));
+
+      setCorrectAnswers((previous) => ({
+        ...previous,
+        [currentQuestion.id]:
+          result.correct_answer || "",
       }));
     } catch (err) {
       setError(
